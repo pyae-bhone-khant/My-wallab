@@ -1,0 +1,237 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MoneyAccountType {
+  CASH
+  MOBILE_WALLET
+  BANK_ACCOUNT
+  OTHER
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum MonthlyPeriodStatus {
+  OPEN
+  PENDING_REVIEW
+  CONFIRMED
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  sessions               Session[]
+  authAccounts           Account[]
+  moneyAccounts          MoneyAccount[]
+  categories             Category[]
+  transactions           Transaction[]
+  transfers              Transfer[]
+  monthlyPeriods         MonthlyPeriod[]
+  monthlyAccountBalances MonthlyAccountBalance[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime @db.Timestamptz(3)
+  token     String   @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("auth_accounts")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@index([expiresAt])
+  @@map("verifications")
+}
+
+model MoneyAccount {
+  id        String           @id @default(cuid())
+  userId    String
+  name      String
+  type      MoneyAccountType
+  isActive  Boolean          @default(true)
+  isDefault Boolean          @default(false)
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime         @updatedAt @db.Timestamptz(3)
+
+  user            User                    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transactions    Transaction[]
+  transfersFrom   Transfer[]              @relation("TransferFromAccount")
+  transfersTo     Transfer[]              @relation("TransferToAccount")
+  monthlyBalances MonthlyAccountBalance[]
+
+  @@unique([id, userId])
+  @@unique([userId, name])
+  @@index([userId, isActive])
+  @@index([userId, type])
+  @@map("money_accounts")
+}
+
+model Category {
+  id        String          @id @default(cuid())
+  userId    String
+  name      String
+  type      TransactionType
+  isDefault Boolean         @default(false)
+  createdAt DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime        @updatedAt @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transactions Transaction[]
+
+  @@unique([id, userId, type])
+  @@unique([userId, type, name])
+  @@index([userId, type])
+  @@map("categories")
+}
+
+model Transaction {
+  id         String          @id @default(cuid())
+  userId     String
+  accountId  String
+  categoryId String
+  periodId   String
+  type       TransactionType
+  amount     Decimal         @db.Decimal(20, 2)
+  reason     String
+  date       DateTime        @db.Timestamptz(3)
+  createdAt  DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime        @updatedAt @db.Timestamptz(3)
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  account  MoneyAccount  @relation(fields: [accountId, userId], references: [id, userId], onDelete: Restrict)
+  category Category      @relation(fields: [categoryId, userId, type], references: [id, userId, type], onDelete: Restrict)
+  period   MonthlyPeriod @relation(fields: [periodId, userId], references: [id, userId], onDelete: Restrict)
+
+  @@index([userId, date])
+  @@index([userId, type, date])
+  @@index([accountId, date])
+  @@index([categoryId, date])
+  @@index([periodId, type])
+  @@map("transactions")
+}
+
+model Transfer {
+  id            String   @id @default(cuid())
+  userId        String
+  fromAccountId String
+  toAccountId   String
+  periodId      String
+  amount        Decimal  @db.Decimal(20, 2)
+  note          String?
+  date          DateTime @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  user        User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  fromAccount MoneyAccount  @relation("TransferFromAccount", fields: [fromAccountId, userId], references: [id, userId], onDelete: Restrict)
+  toAccount   MoneyAccount  @relation("TransferToAccount", fields: [toAccountId, userId], references: [id, userId], onDelete: Restrict)
+  period      MonthlyPeriod @relation(fields: [periodId, userId], references: [id, userId], onDelete: Restrict)
+
+  @@index([userId, date])
+  @@index([fromAccountId, date])
+  @@index([toAccountId, date])
+  @@index([periodId, date])
+  @@map("transfers")
+}
+
+model MonthlyPeriod {
+  id           String              @id @default(cuid())
+  userId       String
+  year         Int
+  month        Int
+  status       MonthlyPeriodStatus @default(OPEN)
+  confirmedAt  DateTime?           @db.Timestamptz(3)
+  reopenedAt   DateTime?           @db.Timestamptz(3)
+  reopenReason String?
+  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @db.Timestamptz(3)
+
+  user            User                    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transactions    Transaction[]
+  transfers       Transfer[]
+  accountBalances MonthlyAccountBalance[]
+
+  @@unique([id, userId])
+  @@unique([userId, year, month])
+  @@index([userId, status])
+  @@index([userId, year, month])
+  @@map("monthly_periods")
+}
+
+model MonthlyAccountBalance {
+  id                       String    @id @default(cuid())
+  userId                   String
+  periodId                 String
+  accountId                String
+  openingBalance           Decimal   @db.Decimal(20, 2)
+  calculatedClosingBalance Decimal   @db.Decimal(20, 2)
+  confirmedClosingBalance  Decimal?  @db.Decimal(20, 2)
+  adjustmentDifference     Decimal?  @db.Decimal(20, 2)
+  needsReview              Boolean   @default(false)
+  confirmedAt              DateTime? @db.Timestamptz(3)
+  createdAt                DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt                DateTime  @updatedAt @db.Timestamptz(3)
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  period  MonthlyPeriod @relation(fields: [periodId, userId], references: [id, userId], onDelete: Restrict)
+  account MoneyAccount  @relation(fields: [accountId, userId], references: [id, userId], onDelete: Restrict)
+
+  @@unique([periodId, accountId])
+  @@index([userId, periodId])
+  @@index([accountId, periodId])
+  @@index([userId, needsReview])
+  @@map("monthly_account_balances")
+}

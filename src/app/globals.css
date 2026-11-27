@@ -1,0 +1,268 @@
+@import "tailwindcss";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Core */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Finance semantic */
+  --color-income: var(--income);
+  --color-income-muted: var(--income-muted);
+  --color-expense: var(--expense);
+  --color-expense-muted: var(--expense-muted);
+  --color-transfer: var(--transfer);
+  --color-transfer-muted: var(--transfer-muted);
+  --color-warning: var(--warning);
+  --color-financial-neutral: var(--financial-neutral);
+
+  /* Account brand colors */
+  --color-account-cash: var(--account-cash);
+  --color-account-kbzpay: var(--account-kbzpay);
+  --color-account-ayapay: var(--account-ayapay);
+  --color-account-other: var(--account-other);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Nav */
+  --color-nav: var(--nav);
+  --color-nav-foreground: var(--nav-foreground);
+  --color-nav-active: var(--nav-active);
+  --color-nav-border: var(--nav-border);
+
+  /* Hero */
+  --color-hero-from: var(--hero-from);
+  --color-hero-to: var(--hero-to);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
+
+  /* Radius scale */
+  --radius-xs: calc(var(--radius) * 0.5);
+  --radius-sm: calc(var(--radius) * 0.75);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.5);
+  --radius-xl: calc(var(--radius) * 2);
+  --radius-2xl: calc(var(--radius) * 2.5);
+  --radius-3xl: calc(var(--radius) * 3.5);
+  --radius-full: 9999px;
+}
+
+/* ─── Light theme ───────────────────────────────────────── */
+:root {
+  --radius: 0.75rem;
+
+  --background: #f4f6fb;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: #e8f5f3;
+  --secondary-foreground: #0f766e;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #e8f5f3;
+  --accent-foreground: #0f766e;
+  --destructive: #dc2626;
+
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #0f766e;
+
+  /* Finance */
+  --income: #16a34a;
+  --income-muted: #dcfce7;
+  --expense: #dc2626;
+  --expense-muted: #fee2e2;
+  --transfer: #2563eb;
+  --transfer-muted: #dbeafe;
+  --warning: #d97706;
+  --financial-neutral: #64748b;
+
+  /* Accounts */
+  --account-cash: #0f766e;
+  --account-kbzpay: #2563eb;
+  --account-ayapay: #7c3aed;
+  --account-other: #d97706;
+
+  /* Charts */
+  --chart-1: #0f766e;
+  --chart-2: #16a34a;
+  --chart-3: #2563eb;
+  --chart-4: #7c3aed;
+  --chart-5: #d97706;
+
+  /* Bottom nav */
+  --nav: #ffffff;
+  --nav-foreground: #64748b;
+  --nav-active: #0f766e;
+  --nav-border: #e2e8f0;
+
+  /* Hero balance card */
+  --hero-from: #0f766e;
+  --hero-to: #0d9488;
+  --hero-foreground: #ffffff;
+  --hero-muted: rgba(255, 255, 255, 0.65);
+}
+
+/* ─── Dark theme ────────────────────────────────────────── */
+.dark {
+  --background: #0a0f1e;
+  --foreground: #f1f5f9;
+  --card: #111827;
+  --card-foreground: #f1f5f9;
+  --popover: #1e293b;
+  --popover-foreground: #f1f5f9;
+
+  --primary: #2dd4bf;
+  --primary-foreground: #042f2e;
+  --secondary: #1e293b;
+  --secondary-foreground: #94a3b8;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #1e293b;
+  --accent-foreground: #2dd4bf;
+  --destructive: #f87171;
+
+  --border: #1e293b;
+  --input: #1e293b;
+  --ring: #2dd4bf;
+
+  /* Finance */
+  --income: #4ade80;
+  --income-muted: rgba(74, 222, 128, 0.12);
+  --expense: #f87171;
+  --expense-muted: rgba(248, 113, 113, 0.12);
+  --transfer: #60a5fa;
+  --transfer-muted: rgba(96, 165, 250, 0.12);
+  --warning: #fbbf24;
+  --financial-neutral: #94a3b8;
+
+  /* Accounts */
+  --account-cash: #2dd4bf;
+  --account-kbzpay: #60a5fa;
+  --account-ayapay: #a78bfa;
+  --account-other: #fbbf24;
+
+  /* Charts */
+  --chart-1: #2dd4bf;
+  --chart-2: #4ade80;
+  --chart-3: #60a5fa;
+  --chart-4: #a78bfa;
+  --chart-5: #fbbf24;
+
+  /* Bottom nav */
+  --nav: #111827;
+  --nav-foreground: #64748b;
+  --nav-active: #2dd4bf;
+  --nav-border: #1e293b;
+
+  /* Hero */
+  --hero-from: #134e4a;
+  --hero-to: #0f766e;
+  --hero-foreground: #ffffff;
+  --hero-muted: rgba(255, 255, 255, 0.6);
+}
+
+/* ─── Base resets ───────────────────────────────────────── */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    /* Prevent pull-to-refresh on mobile, allow scroll */
+    overscroll-behavior: none;
+    /* Smooth scrolling everywhere */
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    /* Prevent text size adjustment on mobile */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Better font rendering */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Tabular numbers for all monetary displays */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* Safe area padding utilities */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+
+/* ─── Custom utilities ──────────────────────────────────── */
+@layer utilities {
+  /* Hero gradient */
+  .bg-hero {
+    background: linear-gradient(
+      135deg,
+      var(--hero-from) 0%,
+      var(--hero-to) 100%
+    );
+  }
+
+  /* Scroll snap for horizontal card rows */
+  .snap-x-mandatory {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .snap-start {
+    scroll-snap-align: start;
+  }
+
+  /* Number display */
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    letter-spacing: -0.015em;
+  }
+
+  /* Bottom nav safe spacing — adds nav height + safe area */
+  .mb-nav {
+    margin-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
+  .pb-nav {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
+}

@@ -1,0 +1,848 @@
+# MASTER PROMPT — Personal Money Tracker PWA
+
+Act as a Senior Full-Stack Engineer, Software Architect, Database Designer, UI/UX Designer, and Security Engineer.
+
+Build a complete, production-quality Personal Money Tracker PWA from scratch.
+
+Do not build only a UI prototype. Implement the actual frontend, backend, database, authentication, business logic, validation, and PWA functionality.
+
+Work autonomously from project initialization to completion. Make sensible engineering decisions without repeatedly asking me questions. Do not stop after generating a plan or sample UI.
+
+---
+
+# 1. PROJECT OVERVIEW
+
+Project Name: Personal Money Tracker
+
+Purpose:
+
+Build a simple but powerful personal finance application that allows one user to track:
+
+- Total available money.
+- Cash balance.
+- KBZPay balance.
+- AYA Pay balance.
+- Income transactions.
+- Expense transactions.
+- Transfers between accounts.
+- Monthly financial reports.
+- Monthly closing balances.
+- Monthly balance confirmation and carry-forward.
+
+The application must clearly explain where money comes from, where money goes, and how much money is available in each account.
+
+Currency: MMK (Myanmar Kyat).
+
+This is a personal finance tracker, not a complicated banking or accounting system.
+
+Keep the application clean, understandable, reliable, and easy to use.
+
+# 2. TECHNOLOGY STACK
+
+Frontend:
+- Next.js
+- App Router
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Lucide React icons
+- React Hook Form
+- Zod
+- Recharts
+
+Backend:
+- Next.js Route Handlers
+- Server-side business logic
+- Better Auth
+- Prisma ORM
+
+Database:
+- PostgreSQL
+- Prisma 7
+
+PWA:
+- Web App Manifest
+- Service Worker
+- Installable application
+- Mobile-friendly layout
+- Appropriate offline fallback
+
+Other requirements:
+- Use environment variables for secrets.
+- Use a reusable Prisma client instance.
+- Use secure server-side authentication.
+- Use strict TypeScript.
+- Use reusable components and clean architecture.
+
+Use compatible stable package versions. Check installed package versions and their documentation before implementing version-sensitive APIs. Do not mix Prisma 6 and Prisma 7 configurations.
+
+# 3. PROJECT STRUCTURE
+
+Use Next.js App Router with TypeScript and a src folder.
+
+Organize the application using a clean, scalable structure.
+
+Suggested structure:
+
+src/
+  app/
+    (auth)/
+      login/
+      register/
+    (dashboard)/
+      dashboard/
+      accounts/
+      transactions/
+      transfers/
+      reports/
+      settings/
+    api/
+      auth/
+      accounts/
+      transactions/
+      transfers/
+      reports/
+      monthly-periods/
+
+  components/
+    layout/
+    navigation/
+    dashboard/
+    accounts/
+    transactions/
+    transfers/
+    reports/
+    shared/
+    ui/
+
+  features/
+    auth/
+    accounts/
+    transactions/
+    transfers/
+    reports/
+    monthly-periods/
+
+  lib/
+    auth/
+    prisma/
+    validations/
+    utils/
+    constants/
+
+  hooks/
+  types/
+  config/
+
+prisma/
+  schema.prisma
+  migrations/
+
+public/
+  icons/
+  manifest.json
+
+Keep components reusable. Do not put the entire application in one large component.
+
+# 4. AUTHENTICATION
+
+Use Better Auth.
+
+Authentication methods:
+- Email and password registration.
+- Email and password login.
+- Logout.
+- Session management.
+- Protected dashboard routes.
+
+Requirements:
+- Use Better Auth's official integration with Next.js.
+- Configure the Prisma adapter correctly.
+- Use Better Auth's required database models.
+- Never implement custom password hashing when Better Auth handles it.
+- Protect all private application pages and APIs.
+- Never trust userId sent from the frontend.
+- Get the authenticated user from the server-side session.
+- Every user's financial records must remain private.
+
+Do not create a custom authentication system alongside Better Auth.
+
+# 5. ACCOUNT MANAGEMENT
+
+Initially create three accounts for a new user:
+
+1. Cash
+2. KBZPay
+3. AYA Pay
+
+The user must enter the initial balance for each account during initial setup.
+
+Allow users to add additional accounts later, such as:
+- Bank Account
+- Other Wallet
+- Custom Account
+
+Each account should have:
+- Account name.
+- Account type.
+- Active status.
+- Created date.
+- Account transaction history.
+- Current balance.
+
+Account balances must be calculated using opening balances, transactions, and transfers.
+
+Do not rely on a manually editable balance field as the only source of truth.
+
+# 6. ALL MONEY LOGIC
+
+All Money means the combined balance of all active accounts.
+
+Formula:
+
+All Money = Cash Balance + KBZPay Balance + AYA Pay Balance + Other Active Account Balances
+
+Example:
+
+Cash: 500,000 MMK
+KBZPay: 300,000 MMK
+AYA Pay: 200,000 MMK
+
+All Money = 1,000,000 MMK
+
+Display All Money prominently on the dashboard.
+
+Also show each account's individual balance.
+
+# 7. TRANSACTION MANAGEMENT
+
+Support two transaction types:
+
+- INCOME
+- EXPENSE
+
+Every transaction must belong to one account.
+
+Transaction fields:
+- id
+- userId
+- accountId
+- categoryId
+- periodId
+- type
+- amount
+- reason
+- date
+- createdAt
+- updatedAt
+
+Requirements:
+- Create transactions.
+- Edit transactions.
+- Delete transactions.
+- View transaction details.
+- Filter by date.
+- Filter by account.
+- Filter by category.
+- Filter by transaction type.
+- Search transaction descriptions.
+
+Amount must be greater than zero.
+
+Use Decimal for all monetary values.
+
+The reason/description should be required because the user wants to understand why money entered or left an account.
+
+Default income categories:
+- Salary
+- Freelance
+- Business
+- Gift
+- Other
+
+Default expense categories:
+- Food
+- Transportation
+- Shopping
+- Bills
+- Education
+- Health
+- Other
+
+Users can create custom categories.
+
+A category must have the correct transaction type.
+
+# 8. TRANSFER MANAGEMENT
+
+Transfers move money between accounts.
+
+Example:
+
+Cash → KBZPay: 100,000 MMK
+
+Result:
+- Cash decreases by 100,000.
+- KBZPay increases by 100,000.
+- All Money remains unchanged.
+- Monthly Income remains unchanged.
+- Monthly Expense remains unchanged.
+
+Transfer fields:
+- id
+- userId
+- fromAccountId
+- toAccountId
+- periodId
+- amount
+- note
+- date
+- createdAt
+
+Rules:
+- From account and destination account must be different.
+- Both accounts must belong to the authenticated user.
+- Amount must be greater than zero.
+- Transfers must be recorded atomically using a database transaction.
+- Transfers must not be counted as income or expense.
+- Editing or deleting a transfer must correctly recalculate both account balances.
+
+Do not create normal income/expense transactions for transfers.
+
+# 9. MONTHLY BALANCE MANAGEMENT
+
+This is one of the most important features.
+
+Each account must have its own monthly opening and closing balance.
+
+Account formula:
+
+Calculated Closing Balance =
+Opening Balance
++ Income
+- Expense
++ Transfer In
+- Transfer Out
+
+At the end of each month, show the calculated balance for every account.
+
+The user must compare the calculated balance with the actual balance.
+
+Example:
+
+Cash:
+Calculated Closing = 550,000 MMK
+Actual Closing = 545,000 MMK
+
+The user can confirm 545,000 MMK.
+
+Adjustment Difference = -5,000 MMK.
+
+The adjustment difference must be recorded separately.
+
+Never count the adjustment difference as income or expense.
+
+After confirmation:
+
+Next Month Opening Balance = Previous Month Confirmed Closing Balance.
+
+Apply this process separately to Cash, KBZPay, AYA Pay, and any additional accounts.
+
+Monthly statuses:
+
+- OPEN
+- PENDING_REVIEW
+- CONFIRMED
+
+Requirements:
+- Confirm each account's actual closing balance.
+- Allow the user to review before confirmation.
+- Lock confirmed months against ordinary edits.
+- Provide a deliberate correction/reopen workflow.
+- If a previous month is corrected, mark affected future balances for review.
+- Do not automatically carry forward an unconfirmed closing balance.
+
+# 10. DATABASE DESIGN
+
+Implement the required Prisma models.
+
+Core models:
+
+1. User and Better Auth models.
+2. MoneyAccount.
+3. Category.
+4. Transaction.
+5. Transfer.
+6. MonthlyPeriod.
+7. MonthlyAccountBalance.
+
+Database design requirements:
+
+MoneyAccount:
+- id
+- userId
+- name
+- type
+- isActive
+- createdAt
+- updatedAt
+
+Category:
+- id
+- userId
+- name
+- type
+- createdAt
+
+Transaction:
+- id
+- userId
+- accountId
+- categoryId
+- periodId
+- type
+- amount Decimal
+- reason
+- date
+- createdAt
+- updatedAt
+
+Transfer:
+- id
+- userId
+- fromAccountId
+- toAccountId
+- periodId
+- amount Decimal
+- note
+- date
+- createdAt
+
+MonthlyPeriod:
+- id
+- userId
+- year
+- month
+- status
+- confirmedAt
+- createdAt
+
+MonthlyAccountBalance:
+- id
+- periodId
+- accountId
+- openingBalance Decimal
+- calculatedClosingBalance Decimal
+- confirmedClosingBalance Decimal?
+- adjustmentDifference Decimal?
+- confirmedAt DateTime?
+
+Database constraints:
+- Unique userId + year + month on MonthlyPeriod.
+- Unique periodId + accountId on MonthlyAccountBalance.
+- Proper foreign keys and indexes.
+- Appropriate delete behavior.
+- Decimal monetary fields.
+- Avoid duplicate records.
+- Ensure all relations are scoped to the correct user.
+
+Use enums where appropriate for transaction types and monthly statuses.
+
+Do not duplicate Better Auth's User model unnecessarily. Follow Better Auth's actual Prisma schema requirements.
+
+# 11. DASHBOARD UI
+
+Build a professional dashboard.
+
+Layout:
+- Responsive sidebar.
+- Top navigation bar.
+- Main content area.
+
+Dashboard sections:
+
+A. Header
+- Greeting.
+- Current date.
+- Profile/settings access.
+
+B. All Money Card
+- Total available money.
+- Currency MMK.
+
+C. Account Cards
+- Cash balance.
+- KBZPay balance.
+- AYA Pay balance.
+- Other account balances.
+
+D. Monthly Summary
+- Opening balance.
+- Total income.
+- Total expense.
+- Calculated closing balance.
+
+E. Recent Transactions
+- Latest transactions.
+- Income/expense indicators.
+- Account names.
+- Dates and amounts.
+
+F. Financial Graph
+- Income vs Expense chart.
+- Monthly financial trend.
+
+Keep the dashboard visually clean and avoid unnecessary cards.
+
+# 12. ACCOUNTS PAGE
+
+Display all accounts.
+
+Each account card should show:
+- Account name.
+- Current balance.
+- Account type.
+- Recent activity.
+
+Provide:
+- Add account.
+- Edit account.
+- Deactivate account.
+- View account details.
+- Account-specific transaction history.
+
+Do not allow an account with existing financial history to be permanently deleted without a safe handling process.
+
+# 13. TRANSACTIONS PAGE
+
+Create a complete transaction management interface.
+
+Features:
+- Add income.
+- Add expense.
+- Edit transaction.
+- Delete transaction.
+- Search.
+- Filter.
+- Pagination.
+
+Transaction form:
+- Type.
+- Account.
+- Category.
+- Amount.
+- Reason.
+- Date.
+
+Use clear validation messages.
+
+# 14. TRANSFERS PAGE
+
+Display transfer history.
+
+Features:
+- Create transfer.
+- Select source account.
+- Select destination account.
+- Enter amount.
+- Add optional note.
+- Select date.
+- View transfer history.
+- Filter by date and account.
+
+Make it visually clear that transfers are not income or expenses.
+
+# 15. REPORTS PAGE
+
+Build a monthly financial reporting system.
+
+Filters:
+- Month.
+- Year.
+- Account.
+- Category.
+- Transaction type.
+
+Show:
+- Total income.
+- Total expense.
+- Net change from income and expenses.
+- Account balance breakdown.
+- Income category breakdown.
+- Expense category breakdown.
+- Monthly income vs expense chart.
+- Monthly financial trend chart.
+
+Transfers must be excluded from income and expense totals.
+
+Use Recharts.
+
+All reports must use real database data, not mock data.
+
+# 16. SETTINGS PAGE
+
+Include:
+- User profile.
+- Language settings.
+- Theme settings.
+- Account management.
+- Category management.
+- Logout.
+
+Language:
+- English.
+- Myanmar.
+
+Theme:
+- Light mode.
+- Dark mode.
+- System preference.
+
+Use a proper internationalization approach.
+
+Do not hardcode all visible text directly inside components.
+
+# 17. UI/UX DESIGN SYSTEM
+
+Design style:
+- Modern.
+- Minimal.
+- Professional personal finance dashboard.
+- Clean spacing.
+- Consistent typography.
+- Subtle shadows.
+- Rounded cards.
+- Clear hierarchy.
+
+Use Tailwind CSS and shadcn/ui.
+
+Requirements:
+- Fully responsive.
+- Mobile-first design.
+- Desktop sidebar.
+- Mobile navigation.
+- Accessible buttons and forms.
+- Loading states.
+- Empty states.
+- Error states.
+- Confirmation dialogs for destructive actions.
+- Toast notifications.
+- Consistent colors for income, expense, and neutral information.
+
+Light and dark themes must both be properly designed.
+
+Do not use excessive gradients, excessive animations, or unnecessary decoration.
+
+Do not create fake data or fake statistics.
+
+# 18. PWA REQUIREMENTS
+
+Make the application installable as a PWA.
+
+Implement:
+- Web app manifest.
+- Application icons.
+- Service worker.
+- Installable experience.
+- Appropriate mobile viewport.
+- Offline fallback page.
+
+Do not cache private financial API responses or authenticated user data in a way that could expose sensitive information.
+
+Do not promise offline transaction synchronization unless it is actually implemented safely.
+
+# 19. SECURITY AND VALIDATION
+
+Security is mandatory.
+
+- Validate every API request with Zod.
+- Authenticate every private API.
+- Authorize every resource using the current user's ID.
+- Never trust client-provided user IDs.
+- Prevent users from accessing other users' accounts or transactions.
+- Validate account ownership before transactions and transfers.
+- Prevent negative or zero amounts.
+- Prevent invalid transfers.
+- Handle database errors safely.
+- Avoid exposing secrets.
+- Use secure environment variables.
+- Use atomic database operations where financial consistency matters.
+
+# 20. IMPLEMENTATION REQUIREMENTS
+
+Build the application completely.
+
+Follow this order:
+
+1. Initialize and inspect the Next.js project.
+2. Install compatible dependencies.
+3. Configure Tailwind CSS and shadcn/ui.
+4. Configure PostgreSQL and Prisma.
+5. Design and implement the complete Prisma schema.
+6. Configure Better Auth.
+7. Implement registration, login, logout, and protected routes.
+8. Implement initial account creation and onboarding.
+9. Implement account management APIs.
+10. Implement transaction APIs.
+11. Implement transfer APIs.
+12. Implement monthly closing and carry-forward logic.
+13. Implement reports APIs.
+14. Build the dashboard UI.
+15. Build accounts, transactions, transfers, and reports pages.
+16. Implement English and Myanmar language support.
+17. Implement light and dark themes.
+18. Implement PWA functionality.
+19. Test the complete application.
+20. Fix all errors and verify the build.
+
+# 21. CODE QUALITY
+
+- Use TypeScript correctly.
+- Avoid unnecessary any types.
+- Keep business logic separate from UI components.
+- Create reusable components.
+- Use clear naming conventions.
+- Avoid duplicated logic.
+- Avoid giant components.
+- Use server-side authorization.
+- Keep database operations consistent.
+- Use proper loading and error handling.
+- Do not leave unfinished TODOs.
+- Do not use mock data in production features.
+- Do not silently ignore errors.
+
+# 22. TESTING AND COMPLETION
+
+Test the critical financial workflows.
+
+Test cases:
+
+1. New user registration.
+2. Login and logout.
+3. Initial creation of Cash, KBZPay, and AYA Pay.
+4. Initial account balances.
+5. Add income to Cash.
+6. Add expense to KBZPay.
+7. Transfer Cash to KBZPay.
+8. Verify All Money does not change after transfer.
+9. Verify transfer does not affect income or expense totals.
+10. Edit and delete transactions.
+11. Edit and delete transfers.
+12. Monthly closing calculations.
+13. Confirm actual closing balances.
+14. Carry forward confirmed balances.
+15. Verify one user cannot access another user's records.
+16. Verify reports use real database records.
+17. Verify responsive mobile layout.
+18. Verify English/Myanmar language switching.
+19. Verify light/dark mode.
+20. Verify PWA installation configuration.
+
+Run:
+- Prisma validation.
+- Prisma migrations.
+- TypeScript checks.
+- Lint.
+- Production build.
+
+Fix errors before declaring completion.
+
+# 23. FINAL INSTRUCTIONS
+
+Work autonomously and implement the complete application.
+
+Do not merely explain how to build it.
+
+Do not stop after creating the folder structure.
+
+Do not build only static UI.
+
+Do not insert demo transactions or fake financial statistics.
+
+Do not skip database implementation.
+
+Do not skip authentication.
+
+Do not skip financial business logic.
+
+Do not skip testing.
+
+If a package API or configuration has changed, check its current official documentation and use the correct compatible implementation.
+
+If a required external service credential is unavailable, create the correct environment variable placeholder and document the setup needed. Never invent credentials.
+
+At the end:
+- Summarize the completed features.
+- Show the final project structure.
+- List all environment variables required.
+- Explain PostgreSQL setup.
+- Explain database migration commands.
+- Explain how to run the application.
+- Report any remaining external configuration or limitations.
+
+The final result must be a functional, secure, responsive Personal Money Tracker PWA, not just a design prototype. 
+
+## 20.1 STEP-BY-STEP IMPLEMENTATION WITH USER REVIEW (MANDATORY)
+
+You MUST follow a step-by-step implementation workflow with user review and approval after every step.
+
+### Core Rules
+
+1. Complete only ONE implementation step at a time.
+2. After finishing each step, STOP working immediately.
+3. Present a clear summary of what was completed.
+4. List all important files created, modified, or deleted.
+5. Explain important technical decisions and configurations.
+6. Report any errors, warnings, or unresolved issues.
+7. Show test results for the completed step whenever applicable.
+8. Ask me to review and approve the completed step before proceeding.
+9. Wait for my explicit approval before starting the next step.
+10. Never automatically continue to the next step without my approval.
+
+### Review Checkpoint Format
+
+After completing each step, use this format:
+
+**STEP [Number]: [Step Name]**
+
+**Completed:**
+- List completed tasks.
+
+**Files Changed:**
+- List created, modified, or deleted files.
+
+**Technical Details:**
+- Explain important implementation decisions.
+
+**Verification:**
+- Show commands executed and their results.
+- Report errors or warnings.
+
+**Pending Issues:**
+- List anything that still needs attention.
+- If there are no issues, explicitly say "No pending issues."
+
+**Review Required:**
+- Explain what I should review.
+- Ask me whether I approve this step or want changes.
+
+Then STOP and wait for my response.
+
+### Approval Rules
+
+- If I approve, proceed to the next implementation step.
+- If I request changes, modify only the relevant parts of the current step.
+- After making changes, show me the updated results and request review again.
+- Do not mark a step as completed until its requirements have been verified.
+- Do not skip steps.
+- Do not combine multiple implementation steps into one review checkpoint.
+- Preserve previously approved work unless a change is necessary.
+- If a technical blocker occurs, stop and explain the problem instead of silently moving forward.
+
+### Important
+
+My approval is required after EVERY step, including project initialization, dependency installation, database configuration, Prisma schema, authentication, APIs, financial business logic, UI development, PWA implementation, and testing.
+
+Even if you can complete the entire project autonomously, you MUST respect this review-and-approval workflow.
+
+**The user is the final decision-maker. Never proceed to the next step until the user explicitly approves the current step.**
