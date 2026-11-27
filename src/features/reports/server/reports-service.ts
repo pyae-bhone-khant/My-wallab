@@ -177,7 +177,7 @@ export async function getAccountsWithCurrentBalance() {
     orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
     include: {
       monthlyBalances: {
-        where: { period: { userId_year_month: { userId, year, month } } },
+        where: { period: { userId, year, month } },
         take: 1,
         select: {
           openingBalance: true,

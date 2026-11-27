@@ -7,16 +7,16 @@ import {
   CreditCard,
   ArrowLeftRight,
   BarChart3,
-  Layers,
+  Settings2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/dashboard", icon: Home, label: "Home" },
-  { href: "/accounts", icon: Layers, label: "Accounts" },
-  { href: "/transactions", icon: CreditCard, label: "Transactions" },
-  { href: "/transfers", icon: ArrowLeftRight, label: "Transfers" },
+  { href: "/transactions", icon: CreditCard, label: "Txns" },
+  { href: "/transfers", icon: ArrowLeftRight, label: "Transfer" },
   { href: "/reports", icon: BarChart3, label: "Reports" },
+  { href: "/settings", icon: Settings2, label: "Settings" },
 ];
 
 export function BottomNav() {

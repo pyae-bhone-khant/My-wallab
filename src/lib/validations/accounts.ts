@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MoneyAccountType } from "@/generated/prisma/client";
+import { MoneyAccountType } from "@/generated/prisma/enums";
 
 export const accountIdSchema = z
   .string()

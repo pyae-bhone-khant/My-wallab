@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { MoneyAccountType } from "@/generated/prisma/client";
-import { Wallet, Smartphone, Landmark, Package, ArrowLeft, Loader2 } from "lucide-react";
+import { MoneyAccountType } from "@/generated/prisma/enums";
+import { Wallet, Smartphone, Landmark, Package, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 const schema = z.object({
@@ -27,12 +27,12 @@ export function NewAccountForm() {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormValues>({
+  const { register, handleSubmit, setValue, control, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { type: MoneyAccountType.CASH },
   });
 
-  const selectedType = watch("type");
+  const selectedType = useWatch({ control, name: "type" });
 
   const onSubmit = async (data: FormValues) => {
     setIsSubmitting(true);

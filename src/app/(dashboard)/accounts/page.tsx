@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Plus, Wallet, Smartphone, Landmark, Package } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getOnboardingStatus } from "@/features/onboarding/server/onboarding";
-import { listCurrentUserAccounts, getCurrentUserAccount } from "@/features/accounts/server/account-service";
+import { listCurrentUserAccounts } from "@/features/accounts/server/account-service";
 import { prisma } from "@/lib/prisma/client";
 import { Prisma } from "@/generated/prisma/client";
 import { formatMMK } from "@/lib/utils/money";
@@ -31,7 +31,7 @@ function accountColor(type: string, name: string) {
 
 export default async function AccountsPage() {
   const user = await getCurrentUser();
-  const status = await getOnboardingStatus(user.id);
+  const status = await getOnboardingStatus();
   if (!status.isComplete) redirect("/onboarding");
 
   const accounts = await listCurrentUserAccounts(true);

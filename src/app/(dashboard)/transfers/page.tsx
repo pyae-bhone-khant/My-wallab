@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { listCurrentUserTransfers } from "@/features/transfers/server/transfer-service";
-import { listCurrentUserAccounts } from "@/features/accounts/server/account-service";
+import { getAccountsWithCurrentBalance } from "@/features/reports/server/reports-service";
 import { formatMMK } from "@/lib/utils/money";
 import { NewTransferPanel } from "@/features/transfers/components/new-transfer-panel";
 import { DeleteTransferButton } from "@/features/transfers/components/delete-transfer-button";
@@ -36,7 +36,7 @@ export default async function TransfersPage({
       from: params.from,
       to: params.to,
     }),
-    listCurrentUserAccounts(false),
+    getAccountsWithCurrentBalance(),
   ]);
 
   // Total transferred this page (for display only — not meaningful financially)

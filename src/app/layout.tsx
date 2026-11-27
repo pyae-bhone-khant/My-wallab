@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { ThemeProvider } from "@/components/theme-provider";
+import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
 
 // Google Fonts are fetched at build time by next/font/google.
 // In network-restricted environments (CI, offline builds), stub out the
@@ -16,6 +18,7 @@ export const metadata: Metadata = {
   description:
     "Track your cash, KBZPay, and AYA Pay balances in one private place.",
   applicationName: "Wallet",
+  manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     title: "Wallet",
@@ -44,7 +47,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body className="h-full bg-background font-sans antialiased">
-        {children}
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <ServiceWorkerRegistrar />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -17,7 +17,7 @@ export default async function NewTransactionPage({
   searchParams: Promise<Record<string, string>>;
 }) {
   const user = await getCurrentUser();
-  const status = await getOnboardingStatus(user.id);
+  const status = await getOnboardingStatus();
   if (!status.isComplete) redirect("/onboarding");
 
   const params = await searchParams;

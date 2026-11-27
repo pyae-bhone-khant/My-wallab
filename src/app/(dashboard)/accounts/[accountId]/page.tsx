@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, TrendingUp, TrendingDown, ArrowLeftRight } from "lucide-react";
+import { ArrowLeft, TrendingUp, TrendingDown } from "lucide-react";
 import { getCurrentUserAccount } from "@/features/accounts/server/account-service";
 import { AccountServiceError } from "@/features/accounts/server/account-service";
 import { listCurrentUserTransactions } from "@/features/transactions/server/transaction-service";
