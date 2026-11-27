@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { Banknote, Smartphone, ArrowRight } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { onboardingSchema, type OnboardingValues } from "@/lib/validations/onboarding";
@@ -70,13 +71,16 @@ export function OnboardingForm() {
       });
       const result = (await res.json()) as { success?: boolean; error?: string };
       if (!res.ok || !result.success) {
-        setSubmissionError(result.error ?? "Could not save balances. Try again.");
+        const message = result.error ?? "Could not save balances. Try again.";
+        setSubmissionError(message);
+        toast.error(message);
         return;
       }
       router.replace("/dashboard");
       router.refresh();
     } catch {
       setSubmissionError("Could not save balances. Please try again.");
+      toast.error("Could not save balances. Please try again.");
     }
   }
 

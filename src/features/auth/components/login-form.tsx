@@ -6,6 +6,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,12 +36,14 @@ export function LoginForm() {
       });
       if (result.error) {
         setSubmissionError("Email or password is incorrect.");
+        toast.error("Email or password is incorrect.");
         return;
       }
       router.replace("/dashboard");
       router.refresh();
     } catch {
       setSubmissionError("Unable to sign in. Please try again.");
+      toast.error("Unable to sign in. Please try again.");
     }
   }
 

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Eye, EyeOff, Mail, Lock, User } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,12 +37,14 @@ export function RegisterForm() {
       });
       if (result.error) {
         setSubmissionError("Could not create account. Try a different email.");
+        toast.error("Could not create account. Try a different email.");
         return;
       }
       router.replace("/onboarding");
       router.refresh();
     } catch {
       setSubmissionError("Unable to create account. Please try again.");
+      toast.error("Unable to create account. Please try again.");
     }
   }
 

@@ -4,6 +4,7 @@ import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 interface LogoutButtonProps {
   className?: string;
@@ -14,9 +15,13 @@ export function LogoutButton({ className, iconOnly = true }: LogoutButtonProps) 
   const router = useRouter();
 
   async function handleLogout() {
-    await authClient.signOut();
-    router.replace("/login");
-    router.refresh();
+    try {
+      await authClient.signOut();
+      router.replace("/login");
+      router.refresh();
+    } catch {
+      toast.error("Could not sign out. Please try again.");
+    }
   }
 
   return (

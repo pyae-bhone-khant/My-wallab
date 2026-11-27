@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Toaster } from "sonner";
 import { getSession } from "@/lib/auth/session";
 
 export const instant = false;
@@ -31,6 +32,14 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       </div>
 
       <div className="w-full max-w-sm">{children}</div>
+
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          className: "rounded-xl shadow-xl",
+          duration: 3500,
+        }}
+      />
     </div>
   );
 }
