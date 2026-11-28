@@ -44,10 +44,33 @@ export async function requireEditableAccountPeriod(
     );
   }
 
-  const accountBalance = await transaction.monthlyAccountBalance.findFirst({
+  let accountBalance = await transaction.monthlyAccountBalance.findFirst({
     where: { userId, periodId: period.id, accountId },
     select: { id: true },
   });
+
+  if (!accountBalance) {
+    // Self-heal: accounts created before period provisioning (or mid-month)
+    // have no balance row yet. Create one at zero opening if the account is
+    // real, belongs to this user, and is active.
+    const account = await transaction.moneyAccount.findFirst({
+      where: { id: accountId, userId, isActive: true },
+      select: { id: true },
+    });
+
+    if (account) {
+      accountBalance = await transaction.monthlyAccountBalance.create({
+        data: {
+          userId,
+          periodId: period.id,
+          accountId,
+          openingBalance: new Prisma.Decimal(0),
+          calculatedClosingBalance: new Prisma.Decimal(0),
+        },
+        select: { id: true },
+      });
+    }
+  }
 
   if (!accountBalance) {
     throw new FinancialPeriodError(

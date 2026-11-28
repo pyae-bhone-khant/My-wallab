@@ -4,6 +4,8 @@ import { Prisma } from "@/generated/prisma/client";
 import { getSession } from "@/lib/auth/session";
 import { INITIAL_ACCOUNTS } from "@/lib/constants/finance";
 import { prisma } from "@/lib/prisma/client";
+import { interactiveTxDefaults } from "@/lib/prisma/transaction-options";
+import { getYearMonthInAppTimeZone } from "@/lib/utils/date";
 import type { CreateAccountInput, UpdateAccountInput } from "@/lib/validations/accounts";
 
 export type AccountServiceErrorCode =
@@ -121,10 +123,40 @@ export async function createCurrentUserAccount(input: CreateAccountInput) {
   if (existing)
     throw new AccountServiceError("NAME_CONFLICT", `An account named "${input.name}" already exists.`);
 
-  const account = await prisma.moneyAccount.create({
-    data: { userId, name: input.name, type: input.type, isActive: true, isDefault: false },
-    include: accountCountSelect,
-  });
+  const account = await prisma.$transaction(async (tx) => {
+    const created = await tx.moneyAccount.create({
+      data: { userId, name: input.name, type: input.type, isActive: true, isDefault: false },
+      include: accountCountSelect,
+    });
+
+    // Provision the account in the current monthly period so it can be used
+    // for transactions/transfers immediately. Opening balance starts at 0.
+    const { year, month } = getYearMonthInAppTimeZone();
+    const period = await tx.monthlyPeriod.upsert({
+      where: { userId_year_month: { userId, year, month } },
+      create: { userId, year, month },
+      update: {},
+      select: { id: true, status: true },
+    });
+
+    if (period.status !== "CONFIRMED") {
+      await tx.monthlyAccountBalance.upsert({
+        where: {
+          periodId_accountId: { periodId: period.id, accountId: created.id },
+        },
+        create: {
+          userId,
+          periodId: period.id,
+          accountId: created.id,
+          openingBalance: new Prisma.Decimal(0),
+          calculatedClosingBalance: new Prisma.Decimal(0),
+        },
+        update: {},
+      });
+    }
+
+    return created;
+  }, interactiveTxDefaults);
 
   return serializeAccount(account);
 }
