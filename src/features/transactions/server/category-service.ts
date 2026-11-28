@@ -3,6 +3,7 @@ import "server-only";
 import { getSession } from "@/lib/auth/session";
 import { INITIAL_ACCOUNTS } from "@/lib/constants/finance";
 import { prisma } from "@/lib/prisma/client";
+import { interactiveTxDefaults } from "@/lib/prisma/transaction-options";
 import type {
   CreateCategoryInput,
   UpdateCategoryInput,
@@ -222,5 +223,5 @@ export async function deleteCurrentUserCategory(categoryId: string) {
 
     await transaction.category.delete({ where: { id: categoryId } });
     return { id: categoryId };
-  });
+  }, interactiveTxDefaults);
 }

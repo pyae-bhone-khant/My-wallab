@@ -7,6 +7,7 @@ import {
   INITIAL_ACCOUNTS,
 } from "@/lib/constants/finance";
 import { prisma } from "@/lib/prisma/client";
+import { interactiveTxDefaults } from "@/lib/prisma/transaction-options";
 import { getYearMonthInAppTimeZone } from "@/lib/utils/date";
 import type { OnboardingValues } from "@/lib/validations/onboarding";
 
@@ -112,6 +113,7 @@ export async function createInitialFinancialSetup(
           return { status: "created" } as const;
         },
         {
+          ...interactiveTxDefaults,
           isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
         },
       );

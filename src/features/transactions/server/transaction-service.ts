@@ -10,6 +10,7 @@ import {
 import { getSession } from "@/lib/auth/session";
 import { INITIAL_ACCOUNTS } from "@/lib/constants/finance";
 import { prisma } from "@/lib/prisma/client";
+import { interactiveTxDefaults } from "@/lib/prisma/transaction-options";
 import {
   formatAppDate,
   getExclusiveDateEnd,
@@ -279,7 +280,7 @@ export async function createCurrentUserTransaction(
 
         return serializeTransaction(createdTransaction);
       },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      { ...interactiveTxDefaults, isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
   } catch (error) {
     if (error instanceof TransactionServiceError) {
@@ -379,7 +380,7 @@ export async function updateCurrentUserTransaction(
 
         return serializeTransaction(updatedTransaction);
       },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      { ...interactiveTxDefaults, isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
   } catch (error) {
     if (error instanceof TransactionServiceError) {
@@ -431,7 +432,7 @@ export async function deleteCurrentUserTransaction(transactionId: string) {
 
         return { id: transactionId };
       },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      { ...interactiveTxDefaults, isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
   } catch (error) {
     if (error instanceof TransactionServiceError) {

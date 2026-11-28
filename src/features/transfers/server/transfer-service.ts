@@ -10,6 +10,7 @@ import {
 import { getSession } from "@/lib/auth/session";
 import { INITIAL_ACCOUNTS } from "@/lib/constants/finance";
 import { prisma } from "@/lib/prisma/client";
+import { interactiveTxDefaults } from "@/lib/prisma/transaction-options";
 import { formatAppDate, getExclusiveDateEnd, parseAppDate } from "@/lib/utils/date";
 import type {
   CreateTransferInput,
@@ -328,7 +329,7 @@ export async function createCurrentUserTransfer(input: CreateTransferInput) {
 
         return serializeTransfer(transfer);
       },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      { ...interactiveTxDefaults, isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
   } catch (error) {
     if (error instanceof TransferServiceError) throw error;
@@ -422,7 +423,7 @@ export async function updateCurrentUserTransfer(
 
         return serializeTransfer(updated);
       },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      { ...interactiveTxDefaults, isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
   } catch (error) {
     if (error instanceof TransferServiceError) throw error;
@@ -482,7 +483,7 @@ export async function deleteCurrentUserTransfer(transferId: string) {
 
         return { id: transferId };
       },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      { ...interactiveTxDefaults, isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
   } catch (error) {
     if (error instanceof TransferServiceError) throw error;

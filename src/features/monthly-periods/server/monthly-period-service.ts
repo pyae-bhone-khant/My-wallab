@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { getSession } from "@/lib/auth/session";
 import { INITIAL_ACCOUNTS } from "@/lib/constants/finance";
 import { prisma } from "@/lib/prisma/client";
+import { interactiveTxDefaults } from "@/lib/prisma/transaction-options";
 import { getYearMonthInAppTimeZone } from "@/lib/utils/date";
 import type {
   ConfirmPeriodInput,
@@ -248,7 +249,7 @@ export async function confirmCurrentUserPeriod(
 
       return serializePeriod(confirmed);
     },
-    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    { ...interactiveTxDefaults, isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
   );
 }
 
@@ -317,6 +318,6 @@ export async function reopenCurrentUserPeriod(
 
       return serializePeriod(reopened);
     },
-    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    { ...interactiveTxDefaults, isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
   );
 }
