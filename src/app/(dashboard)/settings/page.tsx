@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getOnboardingStatus } from "@/features/onboarding/server/onboarding";
-import { LogOut, User, Palette, Calendar, ChevronRight } from "lucide-react";
+import { LogOut, User, Palette, Calendar, Target, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -57,6 +57,11 @@ export default async function SettingsPage() {
           <Link href="/accounts" className="flex items-center gap-3 px-4 py-3.5 border-t border-border active:bg-muted">
             <User className="size-5 text-muted-foreground" />
             <span className="flex-1 text-sm">Accounts</span>
+            <ChevronRight className="size-4 text-muted-foreground" />
+          </Link>
+          <Link href="/budgets" className="flex items-center gap-3 px-4 py-3.5 border-t border-border active:bg-muted">
+            <Target className="size-5 text-muted-foreground" />
+            <span className="flex-1 text-sm">Budgets</span>
             <ChevronRight className="size-4 text-muted-foreground" />
           </Link>
         </div>

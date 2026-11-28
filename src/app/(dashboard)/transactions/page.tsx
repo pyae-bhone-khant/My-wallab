@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const instant = false;
-import { Plus, TrendingUp, TrendingDown, Filter } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Filter, AlertTriangle } from "lucide-react";
 import { listCurrentUserTransactions } from "@/features/transactions/server/transaction-service";
+import { getCurrentMonthBudgets } from "@/features/budgets/server/budget-service";
 import { formatMMK } from "@/lib/utils/money";
 import { cn } from "@/lib/utils";
 
@@ -15,16 +16,23 @@ export default async function TransactionsPage({
   searchParams: Promise<Record<string, string>>;
 }) {
   const params = await searchParams;
-  const { transactions, pagination } = await listCurrentUserTransactions({
-    page: params.page ? parseInt(params.page) : 1,
-    pageSize: 20,
-    type: params.type as "INCOME" | "EXPENSE" | undefined,
-    accountId: params.accountId,
-    categoryId: params.categoryId,
-    search: params.search,
-    from: params.from,
-    to: params.to,
-  });
+  const [result, budgetData] = await Promise.all([
+    listCurrentUserTransactions({
+      page: params.page ? parseInt(params.page) : 1,
+      pageSize: 20,
+      type: params.type as "INCOME" | "EXPENSE" | undefined,
+      accountId: params.accountId,
+      categoryId: params.categoryId,
+      search: params.search,
+      from: params.from,
+      to: params.to,
+    }),
+    getCurrentMonthBudgets(),
+  ]);
+  const { transactions, pagination } = result;
+
+  const overBudget = budgetData.budgets.filter((b) => b.status === "OVER");
+  const nearBudget = budgetData.budgets.filter((b) => b.status === "NEAR");
 
   return (
     <div className="px-4 pt-5">
@@ -45,6 +53,32 @@ export default async function TransactionsPage({
           </Link>
         </div>
       </div>
+
+      {/* Budget warnings */}
+      {overBudget.length > 0 && (
+        <Link
+          href="/budgets"
+          className="mb-4 flex items-start gap-3 rounded-2xl bg-expense/10 px-4 py-3 text-expense"
+        >
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+          <p className="text-xs leading-relaxed">
+            <strong>{overBudget.length} categor{overBudget.length === 1 ? "y is" : "ies are"} over budget</strong>{" "}
+            this month: {overBudget.map((b) => b.name).join(", ")}. Tap to review.
+          </p>
+        </Link>
+      )}
+      {overBudget.length === 0 && nearBudget.length > 0 && (
+        <Link
+          href="/budgets"
+          className="mb-4 flex items-start gap-3 rounded-2xl bg-amber-500/10 px-4 py-3 text-amber-700 dark:text-amber-400"
+        >
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+          <p className="text-xs leading-relaxed">
+            <strong>{nearBudget.length} categor{nearBudget.length === 1 ? "y is" : "ies are"} nearing budget</strong>{" "}
+            this month. Tap to review.
+          </p>
+        </Link>
+      )}
 
       {/* Transaction list */}
       {transactions.length === 0 ? (

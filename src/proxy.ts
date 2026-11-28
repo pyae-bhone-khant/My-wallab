@@ -21,5 +21,7 @@ export const config = {
     "/transfers/:path*",
     "/reports/:path*",
     "/settings/:path*",
+    "/closing/:path*",
+    "/budgets/:path*",
   ],
 };

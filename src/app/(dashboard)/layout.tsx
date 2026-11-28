@@ -2,7 +2,7 @@ import { requireSession } from "@/lib/auth/session";
 
 export const instant = false;
 import { BottomNav } from "@/components/navigation/bottom-nav";
-import { Toaster } from "sonner";
+import { AppToaster } from "@/components/app-toaster";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   await requireSession();
@@ -18,13 +18,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <BottomNav />
 
       {/* Toast notifications */}
-      <Toaster
-        position="top-center"
-        toastOptions={{
-          className: "rounded-xl shadow-xl",
-          duration: 3500,
-        }}
-      />
+      <AppToaster />
     </div>
   );
 }

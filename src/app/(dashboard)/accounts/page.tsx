@@ -21,11 +21,11 @@ function AccountIcon({ type }: { type: string }) {
 }
 
 function accountColor(type: string, name: string) {
-  if (name.toLowerCase().includes("kbz")) return "bg-blue-100 text-blue-600";
-  if (name.toLowerCase().includes("aya")) return "bg-purple-100 text-purple-600";
-  if (type === "CASH") return "bg-green-100 text-green-600";
-  if (type === "MOBILE_WALLET") return "bg-orange-100 text-orange-600";
-  if (type === "BANK_ACCOUNT") return "bg-sky-100 text-sky-600";
+  if (name.toLowerCase().includes("kbz")) return "bg-blue-500/10 text-blue-600 dark:text-blue-400";
+  if (name.toLowerCase().includes("aya")) return "bg-purple-500/10 text-purple-600 dark:text-purple-400";
+  if (type === "CASH") return "bg-green-500/10 text-green-600 dark:text-green-400";
+  if (type === "MOBILE_WALLET") return "bg-orange-500/10 text-orange-600 dark:text-orange-400";
+  if (type === "BANK_ACCOUNT") return "bg-sky-500/10 text-sky-600 dark:text-sky-400";
   return "bg-muted text-muted-foreground";
 }
 

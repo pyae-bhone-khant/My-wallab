@@ -1,5 +1,6 @@
 import "server-only";
 
+import { Prisma } from "@/generated/prisma/client";
 import { getSession } from "@/lib/auth/session";
 import { INITIAL_ACCOUNTS } from "@/lib/constants/finance";
 import { prisma } from "@/lib/prisma/client";
@@ -66,6 +67,7 @@ function serializeCategory(category: {
   id: string;
   name: string;
   type: "INCOME" | "EXPENSE";
+  monthlyBudget: Prisma.Decimal | null;
   isDefault: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -74,6 +76,7 @@ function serializeCategory(category: {
     id: category.id,
     name: category.name,
     type: category.type,
+    monthlyBudget: category.monthlyBudget?.toFixed(2) ?? null,
     isDefault: category.isDefault,
     createdAt: category.createdAt.toISOString(),
     updatedAt: category.updatedAt.toISOString(),
@@ -118,6 +121,10 @@ export async function createCurrentUserCategory(input: CreateCategoryInput) {
         userId,
         name: input.name,
         type: input.type,
+        monthlyBudget:
+          input.monthlyBudget != null
+            ? new Prisma.Decimal(input.monthlyBudget)
+            : null,
       },
     });
 
@@ -154,26 +161,38 @@ export async function updateCurrentUserCategory(
       throw new CategoryServiceError("NOT_FOUND", "Category was not found.");
     }
 
-    const conflict = await prisma.category.findFirst({
-      where: {
-        userId,
-        type: category.type,
-        id: { not: categoryId },
-        name: { equals: input.name, mode: "insensitive" },
-      },
-      select: { id: true },
-    });
+    if (input.name !== undefined) {
+      const conflict = await prisma.category.findFirst({
+        where: {
+          userId,
+          type: category.type,
+          id: { not: categoryId },
+          name: { equals: input.name, mode: "insensitive" },
+        },
+        select: { id: true },
+      });
 
-    if (conflict) {
-      throw new CategoryServiceError(
-        "NAME_CONFLICT",
-        "A category with this name and type already exists.",
-      );
+      if (conflict) {
+        throw new CategoryServiceError(
+          "NAME_CONFLICT",
+          "A category with this name and type already exists.",
+        );
+      }
     }
 
     const updatedCategory = await prisma.category.update({
       where: { id: categoryId },
-      data: { name: input.name },
+      data: {
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.monthlyBudget !== undefined
+          ? {
+              monthlyBudget:
+                input.monthlyBudget === null
+                  ? null
+                  : new Prisma.Decimal(input.monthlyBudget),
+            }
+          : {}),
+      },
     });
 
     return serializeCategory(updatedCategory);

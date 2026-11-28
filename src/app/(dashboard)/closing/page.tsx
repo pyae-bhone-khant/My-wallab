@@ -15,7 +15,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 function statusColor(status: string) {
   if (status === "CONFIRMED") return "text-income bg-income-muted";
-  if (status === "PENDING_REVIEW") return "text-amber-600 bg-amber-50";
+  if (status === "PENDING_REVIEW") return "text-amber-600 bg-amber-500/10 dark:text-amber-400";
   return "text-muted-foreground bg-muted";
 }
 
@@ -43,9 +43,9 @@ export default async function ClosingPage() {
         <h1 className="text-xl font-bold">Monthly Closing</h1>
       </div>
 
-      <div className="rounded-2xl bg-blue-50 border border-blue-100 p-4 mb-5">
-        <p className="text-xs font-semibold text-blue-700 mb-1">How it works</p>
-        <p className="text-xs text-blue-600 leading-relaxed">
+      <div className="rounded-2xl bg-blue-500/10 border border-blue-500/20 p-4 mb-5">
+        <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-1">How it works</p>
+        <p className="text-xs text-blue-600 dark:text-blue-400 leading-relaxed">
           At month-end, compare your calculated and actual balances. Confirm the actual closing
           balance for each account. The confirmed balance becomes next month&apos;s opening balance.
         </p>
@@ -76,7 +76,7 @@ export default async function ClosingPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     {needsReview && (
-                      <span className="flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-600">
+                      <span className="flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-600 dark:text-amber-400">
                         <AlertTriangle className="size-3" /> Review
                       </span>
                     )}
