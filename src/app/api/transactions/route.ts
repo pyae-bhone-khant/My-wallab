@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { transactionApiErrorResponse } from "@/features/transactions/server/transaction-api-errors";
 import {
   createCurrentUserTransaction,
@@ -76,6 +77,7 @@ export async function POST(request: Request) {
 
   try {
     const transaction = await createCurrentUserTransaction(parsedBody.data);
+    revalidatePath("/dashboard");
     return Response.json({ transaction }, { status: 201 });
   } catch (error) {
     return transactionApiErrorResponse(error);

@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { transferApiErrorResponse } from "@/features/transfers/server/transfer-api-errors";
 import {
   createCurrentUserTransfer,
@@ -63,6 +64,7 @@ export async function POST(request: Request) {
 
   try {
     const transfer = await createCurrentUserTransfer(parsed.data);
+    revalidatePath("/dashboard");
     return Response.json({ transfer }, { status: 201 });
   } catch (error) {
     return transferApiErrorResponse(error);

@@ -6,6 +6,9 @@ import { LogOut, User, Palette, Calendar, Target, ChevronRight } from "lucide-re
 import Link from "next/link";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ConfirmToggle } from "@/features/monthly-periods/components/confirm-toggle";
+import { prisma } from "@/lib/prisma/client";
+import { getYearMonthInAppTimeZone } from "@/lib/utils/date";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Settings" };
@@ -14,6 +17,16 @@ export default async function SettingsPage() {
   const user = await getCurrentUser();
   const status = await getOnboardingStatus();
   if (!status.isComplete) redirect("/onboarding");
+
+  const { year, month } = getYearMonthInAppTimeZone();
+  const currentPeriod = await prisma.monthlyPeriod.findUnique({
+    where: { userId_year_month: { userId: user.id, year, month } },
+    include: {
+      accountBalances: {
+        select: { id: true, calculatedClosingBalance: true },
+      },
+    },
+  });
 
   return (
     <div className="px-4 pt-5 pb-nav">
@@ -49,11 +62,22 @@ export default async function SettingsPage() {
         {/* Manage */}
         <div className="rounded-2xl bg-card border border-border shadow-sm overflow-hidden">
           <p className="px-4 pt-4 pb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Manage</p>
-          <Link href="/closing" className="flex items-center gap-3 px-4 py-3.5 border-t border-border active:bg-muted">
+          <div className="flex items-center gap-3 px-4 py-3.5 border-t border-border">
             <Calendar className="size-5 text-muted-foreground" />
             <span className="flex-1 text-sm">Monthly Closing</span>
-            <ChevronRight className="size-4 text-muted-foreground" />
-          </Link>
+            {currentPeriod ? (
+              <ConfirmToggle
+                periodId={currentPeriod.id}
+                confirmed={currentPeriod.status === "CONFIRMED"}
+                balances={currentPeriod.accountBalances.map((ab) => ({
+                  id: ab.id,
+                  calculatedClosingBalance: ab.calculatedClosingBalance.toFixed(2),
+                }))}
+              />
+            ) : (
+              <span className="text-xs text-muted-foreground">No period yet</span>
+            )}
+          </div>
           <Link href="/accounts" className="flex items-center gap-3 px-4 py-3.5 border-t border-border active:bg-muted">
             <User className="size-5 text-muted-foreground" />
             <span className="flex-1 text-sm">Accounts</span>

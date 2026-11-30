@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { transactionApiErrorResponse } from "@/features/transactions/server/transaction-api-errors";
 import {
   deleteCurrentUserTransaction,
@@ -94,6 +95,7 @@ export async function PATCH(
       parsedId.data,
       parsedBody.data,
     );
+    revalidatePath("/dashboard");
     return Response.json({ transaction });
   } catch (error) {
     return transactionApiErrorResponse(error);
@@ -123,6 +125,7 @@ export async function DELETE(
 
   try {
     await deleteCurrentUserTransaction(parsedId.data);
+    revalidatePath("/dashboard");
     return new Response(null, { status: 204 });
   } catch (error) {
     return transactionApiErrorResponse(error);

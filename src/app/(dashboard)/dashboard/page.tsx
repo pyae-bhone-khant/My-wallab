@@ -39,8 +39,10 @@ async function getDashboardData(userId: string) {
       include: {
         monthlyBalances: {
           orderBy: [{ period: { year: "desc" } }, { period: { month: "desc" } }],
-          take: 1,
-          include: { period: { select: { status: true } } },
+          take: 12,
+          include: {
+            period: { select: { year: true, month: true, status: true } },
+          },
         },
       },
     }),
@@ -49,12 +51,6 @@ async function getDashboardData(userId: string) {
     prisma.monthlyPeriod.findUnique({
       where: { userId_year_month: { userId, year, month } },
       include: {
-        accountBalances: {
-          select: {
-            openingBalance: true,
-            calculatedClosingBalance: true,
-          },
-        },
         transactions: {
           select: { type: true, amount: true },
         },
@@ -64,7 +60,7 @@ async function getDashboardData(userId: string) {
     // Recent transactions (last 5)
     prisma.transaction.findMany({
       where: { userId },
-      orderBy: { date: "desc" },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
       take: 5,
       include: {
         account: { select: { name: true } },
@@ -76,13 +72,19 @@ async function getDashboardData(userId: string) {
   // Calculate current balance per account
   const accountsWithBalance = await Promise.all(
     accounts.map(async (account) => {
-      const latestBalance = account.monthlyBalances[0];
+      // Prefer the current month's balance; fall back to the latest period
+      // (e.g. a carried-forward future period) when none exists yet.
+      const latestBalance =
+        account.monthlyBalances.find(
+          (b) => b.period.year === year && b.period.month === month,
+        ) ?? account.monthlyBalances[0];
       let currentBalance = new Prisma.Decimal(0);
 
       if (latestBalance) {
         if (
           latestBalance.period.status === "CONFIRMED" &&
-          latestBalance.confirmedClosingBalance
+          latestBalance.confirmedClosingBalance !== null &&
+          !latestBalance.needsReview
         ) {
           currentBalance = latestBalance.confirmedClosingBalance;
         } else {
@@ -139,9 +141,6 @@ async function getDashboardData(userId: string) {
     monthIncome,
     monthExpense,
     recentTransactions,
-    currentPeriod: currentPeriod
-      ? { year: currentPeriod.year ?? year, month: currentPeriod.month ?? month }
-      : { year, month },
   };
 }
 
@@ -180,7 +179,8 @@ export default async function DashboardPage() {
 
   const data = await getDashboardData(user.id);
   const firstName = user.name.split(" ")[0];
-  const monthLabel = `${monthNames[data.currentPeriod.month - 1]} ${data.currentPeriod.year}`;
+  const { year, month } = getYearMonthInAppTimeZone();
+  const monthLabel = `${monthNames[month - 1]} ${year}`;
 
   return (
     <div className="flex flex-col">

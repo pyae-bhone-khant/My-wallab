@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { transferApiErrorResponse } from "@/features/transfers/server/transfer-api-errors";
 import {
   deleteCurrentUserTransfer,
@@ -68,6 +69,7 @@ export async function PATCH(request: Request, context: TransferRouteContext) {
 
   try {
     const transfer = await updateCurrentUserTransfer(parsedId.data, parsed.data);
+    revalidatePath("/dashboard");
     return Response.json({ transfer });
   } catch (error) {
     return transferApiErrorResponse(error);
@@ -89,6 +91,7 @@ export async function DELETE(request: Request, context: TransferRouteContext) {
 
   try {
     await deleteCurrentUserTransfer(parsedId.data);
+    revalidatePath("/dashboard");
     return new Response(null, { status: 204 });
   } catch (error) {
     return transferApiErrorResponse(error);

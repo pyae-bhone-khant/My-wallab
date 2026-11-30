@@ -3,6 +3,7 @@ import { requireSession } from "@/lib/auth/session";
 export const instant = false;
 import { BottomNav } from "@/components/navigation/bottom-nav";
 import { AppToaster } from "@/components/app-toaster";
+import { InstallPrompt } from "@/components/install-prompt";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   await requireSession();
@@ -16,6 +17,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
       {/* Fixed bottom navigation */}
       <BottomNav />
+
+      {/* PWA install prompt */}
+      <InstallPrompt />
 
       {/* Toast notifications */}
       <AppToaster />
