@@ -1,46 +1,38 @@
-1. Primary color palette
-Primary – Deep Emerald
-#0F766E
-Buttons, active navigation, primary actions
-Secondary – Teal
-#14B8A6
-Highlights, charts, secondary accents
-Background – Soft White
-#F8FAFC
-Main application background
-Card – White
-#FFFFFF
-Dashboard cards and dialogs
-Text – Midnight Slate
-#0F172A
-Headings and primary text
-2. Financial status colors
-Purpose	Color	HEX
-Income	(Green)	#16A34A
-Expense	(Red)	#DC2626
-Transfer	(Blue)	#2563EB
-Warning	(Amber)	#D97706
-Neutral	(Slate)	#64748B
+Wallab — Navy Design System
 
+DARK THEME (primary)
+Background          #0B1426
+Secondary surface   #101F3D
+Card / surface      #172742
+Elevated (popover)  #1D3455
+Primary accent      #258FC4
+Secondary accent    #35D5D0
+Primary text        #F4F7FC
+Secondary text      #A8B5C9
+Border              #293B57
 
-3. Account colors
-Use different colors to make accounts easy to recognize.
-Account	HEX
-Cash	#0F766E
-KBZPay	#2563EB
-AYA Pay	#7C3AED
-Other accounts	#D97706
+LIGHT THEME (complementary)
+Background          #F8FAFC
+Card                #FFFFFF
+Primary             #1D4ED8
+Nav bar             #132345 (navy, matches reference photos)
+Nav active          #35D5D0
+Hero gradient       #132345 → #2A4A7F
 
+SEMANTIC (both themes via tokens)
+Income    dark #34D399 / light #16A34A   (muted bg + foreground tokens)
+Expense   dark #F87171 / light #DC2626
+Transfer  dark #35D5D0 / light #0284C7
+Warning   dark #FBBF24 / light #D97706
+Destructive dark #F87171 / light #DC2626
+Neutral   dark #A8B5C9 / light #64748B
 
-4. Dark mode palette
-Element	HEX
-Background	#0B1220
-Card	#111827
-Secondary surface	#1F2937
-Primary	#2DD4BF
-Primary text	#F8FAFC
-Secondary text	#94A3B8
-Border	#334155
-Income	#4ADE80
-Expense	#F87171
-Transfer	#60A5FA
+ACCOUNTS
+Cash     dark #35D5D0 / light #1D4ED8
+KBZPay   dark #60A5FA / light #2563EB
+AYA Pay  dark #A78BFA / light #7C3AED
+Other    dark #FBBF24 / light #D97706
+
+CHARTS
+Dark:  #258FC4 #34D399 #35D5D0 #A78BFA #FBBF24
+Light: #1D4ED8 #16A34A #7C3AED #D97706 #DB2777

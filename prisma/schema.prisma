@@ -141,6 +141,7 @@ model Category {
 model Transaction {
   id         String          @id @default(cuid())
   userId     String
+  clientId   String?
   accountId  String
   categoryId String
   periodId   String
@@ -156,6 +157,7 @@ model Transaction {
   category Category      @relation(fields: [categoryId, userId, type], references: [id, userId, type], onDelete: Restrict)
   period   MonthlyPeriod @relation(fields: [periodId, userId], references: [id, userId], onDelete: Restrict)
 
+  @@unique([userId, clientId])
   @@index([userId, date])
   @@index([userId, type, date])
   @@index([accountId, date])

@@ -5,6 +5,11 @@ import { parseAppDate } from "@/lib/utils/date";
 
 export const transactionTypeSchema = z.enum(["INCOME", "EXPENSE"]);
 
+export const clientIdSchema = z
+  .string()
+  .min(8, "Client ID is invalid.")
+  .max(64, "Client ID is invalid.");
+
 export const transactionIdSchema = z
   .string()
   .min(1, "Transaction ID is required.")
@@ -36,14 +41,32 @@ const reasonSchema = z
   .min(1, "Reason is required.")
   .max(500, "Reason must contain 500 characters or fewer.");
 
+const transactionFields = {
+  accountId: accountIdSchema,
+  categoryId: categoryIdSchema,
+  type: transactionTypeSchema,
+  amount: positiveMoneySchema,
+  reason: reasonSchema,
+  date: transactionDateSchema,
+} as const;
+
 export const createTransactionSchema = z
   .object({
-    accountId: accountIdSchema,
-    categoryId: categoryIdSchema,
-    type: transactionTypeSchema,
-    amount: positiveMoneySchema,
-    reason: reasonSchema,
-    date: transactionDateSchema,
+    ...transactionFields,
+    clientId: clientIdSchema.optional(),
+  })
+  .strict();
+
+export const offlineTransactionItemSchema = z
+  .object({
+    clientId: clientIdSchema,
+    ...transactionFields,
+  })
+  .strict();
+
+export const syncTransactionsRequestSchema = z
+  .object({
+    items: z.array(offlineTransactionItemSchema).min(1).max(50),
   })
   .strict();
 
@@ -88,5 +111,7 @@ export const transactionListQuerySchema = z
   );
 
 export type CreateTransactionInput = z.infer<typeof createTransactionSchema>;
+export type OfflineTransactionItem = z.infer<typeof offlineTransactionItemSchema>;
+export type SyncTransactionsRequest = z.infer<typeof syncTransactionsRequestSchema>;
 export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>;
 export type TransactionListQuery = z.infer<typeof transactionListQuerySchema>;

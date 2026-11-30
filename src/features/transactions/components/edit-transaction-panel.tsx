@@ -111,7 +111,7 @@ export function EditTransactionPanel({ transaction, accounts, categories }: Prop
               <div className="flex gap-2 rounded-xl bg-muted p-1">
                 {(["INCOME", "EXPENSE"] as const).map((t) => (
                   <button key={t} type="button" onClick={() => setValue("type", t)}
-                    className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold ${selectedType === t ? (t === "INCOME" ? "bg-income text-white" : "bg-expense text-white") : "text-muted-foreground"}`}>
+                    className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold ${selectedType === t ? (t === "INCOME" ? "bg-income text-income-foreground" : "bg-expense text-expense-foreground") : "text-muted-foreground"}`}>
                     {t === "INCOME" ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}
                     {t === "INCOME" ? "Income" : "Expense"}
                   </button>
@@ -142,7 +142,7 @@ export function EditTransactionPanel({ transaction, accounts, categories }: Prop
               <input {...register("date")} type="date" className="w-full rounded-xl border border-border bg-card px-4 h-11 text-sm outline-none focus:border-primary" />
 
               <button type="submit" disabled={isSubmitting}
-                className={`w-full h-11 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 ${selectedType === "INCOME" ? "bg-income text-white" : "bg-expense text-white"} disabled:opacity-60`}>
+                className={`w-full h-11 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 ${selectedType === "INCOME" ? "bg-income text-income-foreground" : "bg-expense text-expense-foreground"} disabled:opacity-60`}>
                 {isSubmitting && <Loader2 className="size-4 animate-spin" />}
                 Save Changes
               </button>

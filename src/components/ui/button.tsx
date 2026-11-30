@@ -15,14 +15,14 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive: "bg-destructive text-white hover:bg-destructive/90",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline: "border-2 border-border bg-transparent hover:bg-muted",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-muted hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        income: "bg-income text-white hover:bg-income/90",
-        expense: "bg-expense text-white hover:bg-expense/90",
-        transfer: "bg-transfer text-white hover:bg-transfer/90",
+        income: "bg-income text-income-foreground hover:bg-income/90",
+        expense: "bg-expense text-expense-foreground hover:bg-expense/90",
+        transfer: "bg-transfer text-transfer-foreground hover:bg-transfer/90",
       },
       size: {
         default: "h-11 px-5 py-2.5",

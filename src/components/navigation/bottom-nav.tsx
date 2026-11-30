@@ -53,7 +53,7 @@ export function BottomNav() {
             <div
               className={cn(
                 "relative flex items-center justify-center rounded-xl p-1.5 transition-all duration-150",
-                isActive && "bg-primary/10",
+                isActive && "bg-nav-active/15",
               )}
             >
               <Icon

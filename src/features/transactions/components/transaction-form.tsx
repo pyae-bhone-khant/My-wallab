@@ -8,6 +8,10 @@ import { z } from "zod";
 import { TrendingUp, TrendingDown, Loader2, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { formatAppDate } from "@/lib/utils/date";
+import { enqueueTransaction } from "@/lib/offline/outbox";
+import { saveOfflineMeta } from "@/lib/offline/meta";
+import { SYNC_REQUEST_EVENT } from "@/lib/offline/sync";
+import { newClientId } from "@/lib/utils/client-id";
 
 const schema = z.object({
   type: z.enum(["INCOME", "EXPENSE"]),
@@ -51,21 +55,52 @@ export function TransactionForm({ accounts, categories, defaultType = "INCOME" }
     setValue("categoryId", "");
   }, [selectedType, setValue]);
 
+  // Cache account/category reference data locally so the offline recorder
+  // keeps working when the server is unreachable.
+  useEffect(() => {
+    saveOfflineMeta(accounts, categories);
+  }, [accounts, categories]);
+
   const onSubmit = async (data: FormValues) => {
     setIsSubmitting(true);
+    // Stable client-generated ID makes retries and offline sync idempotent —
+    // the server dedupes on (userId, clientId) so an entry can never be
+    // recorded twice.
+    const clientId = newClientId();
+
     try {
       const res = await fetch("/api/transactions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, clientId }),
       });
       const json = await res.json() as { error?: string };
       if (!res.ok) { toast.error(json.error ?? "Failed to save transaction."); return; }
       toast.success("Transaction saved!");
       router.push("/transactions");
       router.refresh();
-    } catch { toast.error("Failed to save transaction."); }
-    finally { setIsSubmitting(false); }
+    } catch {
+      // Network failure — keep the entry in the local outbox and sync it
+      // automatically when connectivity returns. Server rejections above
+      // (4xx/5xx responses) are never queued.
+      const account = accounts.find((a) => a.id === data.accountId);
+      const category = categories.find((c) => c.id === data.categoryId);
+      await enqueueTransaction({
+        clientId,
+        type: data.type,
+        accountId: data.accountId,
+        accountName: account?.name ?? "Account",
+        categoryId: data.categoryId,
+        categoryName: category?.name ?? "Category",
+        amount: data.amount,
+        reason: data.reason,
+        date: data.date,
+      });
+      window.dispatchEvent(new Event(SYNC_REQUEST_EVENT));
+      toast.success("Saved offline — will sync when you're back online.");
+      router.push("/transactions");
+      router.refresh();
+    } finally { setIsSubmitting(false); }
   };
 
   return (
@@ -80,8 +115,8 @@ export function TransactionForm({ accounts, categories, defaultType = "INCOME" }
             className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-colors ${
               selectedType === t
                 ? t === "INCOME"
-                  ? "bg-income text-white shadow-sm"
-                  : "bg-expense text-white shadow-sm"
+                  ? "bg-income text-income-foreground shadow-sm"
+                  : "bg-expense text-expense-foreground shadow-sm"
                 : "text-muted-foreground"
             }`}
           >
@@ -162,8 +197,8 @@ export function TransactionForm({ accounts, categories, defaultType = "INCOME" }
         disabled={isSubmitting}
         className={`w-full h-12 rounded-xl font-semibold flex items-center justify-center gap-2 ${
           selectedType === "INCOME"
-            ? "bg-income text-white"
-            : "bg-expense text-white"
+            ? "bg-income text-income-foreground"
+            : "bg-expense text-expense-foreground"
         } disabled:opacity-60`}
       >
         {isSubmitting && <Loader2 className="size-4 animate-spin" />}

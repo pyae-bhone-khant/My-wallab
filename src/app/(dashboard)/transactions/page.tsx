@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const instant = false;
-import { Plus, TrendingUp, TrendingDown, Filter, AlertTriangle } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, AlertTriangle } from "lucide-react";
 import { listCurrentUserTransactions } from "@/features/transactions/server/transaction-service";
+import { PendingTransactions } from "@/features/transactions/components/pending-transactions";
+import { TransactionFilters } from "@/features/transactions/components/transaction-filters";
+import { listCurrentUserAccounts } from "@/features/accounts/server/account-service";
+import { listCurrentUserCategories } from "@/features/transactions/server/category-service";
 import { getCurrentMonthBudgets } from "@/features/budgets/server/budget-service";
 import { formatMMK } from "@/lib/utils/money";
 import { cn } from "@/lib/utils";
@@ -16,7 +20,7 @@ export default async function TransactionsPage({
   searchParams: Promise<Record<string, string>>;
 }) {
   const params = await searchParams;
-  const [result, budgetData] = await Promise.all([
+  const [result, budgetData, accounts, categories] = await Promise.all([
     listCurrentUserTransactions({
       page: params.page ? parseInt(params.page) : 1,
       pageSize: 20,
@@ -28,6 +32,8 @@ export default async function TransactionsPage({
       to: params.to,
     }),
     getCurrentMonthBudgets(),
+    listCurrentUserAccounts(true),
+    listCurrentUserCategories(),
   ]);
   const { transactions, pagination } = result;
 
@@ -40,10 +46,18 @@ export default async function TransactionsPage({
       <div className="flex items-center justify-between mb-5">
         <h1 className="text-xl font-bold">Transactions</h1>
         <div className="flex gap-2">
-          <button className="flex size-10 items-center justify-center rounded-xl border border-border bg-card active:opacity-80">
-            <Filter className="size-4 text-muted-foreground" />
-            <span className="sr-only">Filter</span>
-          </button>
+          <TransactionFilters
+            accounts={accounts.map(({ id, name }) => ({ id, name }))}
+            categories={categories.map(({ id, name }) => ({ id, name }))}
+            values={{
+              type: params.type,
+              accountId: params.accountId,
+              categoryId: params.categoryId,
+              from: params.from,
+              to: params.to,
+              search: params.search,
+            }}
+          />
           <Link
             href="/transactions/new"
             className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow active:opacity-80"
@@ -70,7 +84,7 @@ export default async function TransactionsPage({
       {overBudget.length === 0 && nearBudget.length > 0 && (
         <Link
           href="/budgets"
-          className="mb-4 flex items-start gap-3 rounded-2xl bg-amber-500/10 px-4 py-3 text-amber-700 dark:text-amber-400"
+          className="mb-4 flex items-start gap-3 rounded-2xl bg-warning/10 px-4 py-3 text-warning"
         >
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <p className="text-xs leading-relaxed">
@@ -79,6 +93,9 @@ export default async function TransactionsPage({
           </p>
         </Link>
       )}
+
+      {/* Offline-queued transactions */}
+      <PendingTransactions />
 
       {/* Transaction list */}
       {transactions.length === 0 ? (
@@ -138,7 +155,7 @@ export default async function TransactionsPage({
         <div className="mt-4 flex justify-center gap-3">
           {pagination.page > 1 && (
             <Link
-              href={`/transactions?page=${pagination.page - 1}`}
+              href={transactionPageHref(pagination.page - 1, params)}
               className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-medium active:opacity-80"
             >
               Previous
@@ -149,7 +166,7 @@ export default async function TransactionsPage({
           </span>
           {pagination.page < pagination.totalPages && (
             <Link
-              href={`/transactions?page=${pagination.page + 1}`}
+              href={transactionPageHref(pagination.page + 1, params)}
               className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-medium active:opacity-80"
             >
               Next
@@ -159,4 +176,16 @@ export default async function TransactionsPage({
       )}
     </div>
   );
+}
+
+function transactionPageHref(
+  page: number,
+  params: Record<string, string>,
+) {
+  const query = new URLSearchParams();
+  for (const key of ["type", "accountId", "categoryId", "from", "to", "search"]) {
+    if (params[key]) query.set(key, params[key]);
+  }
+  query.set("page", String(page));
+  return `/transactions?${query.toString()}`;
 }

@@ -13,7 +13,7 @@ import type { BudgetCategory, BudgetStatus } from "@/features/budgets/server/bud
 const STATUS_STYLES: Record<BudgetStatus, { bar: string; text: string; label: string }> = {
   NONE: { bar: "bg-muted", text: "text-muted-foreground", label: "No budget" },
   OK: { bar: "bg-income", text: "text-income", label: "On track" },
-  NEAR: { bar: "bg-amber-500", text: "text-amber-600 dark:text-amber-400", label: "Near limit" },
+  NEAR: { bar: "bg-warning", text: "text-warning", label: "Near limit" },
   OVER: { bar: "bg-expense", text: "text-expense", label: "Over budget" },
 };
 
@@ -141,7 +141,7 @@ export function BudgetManager({ budgets }: { budgets: BudgetCategory[] }) {
             "rounded-2xl px-4 py-3 text-sm",
             overCount > 0
               ? "bg-expense/10 text-expense"
-              : "bg-amber-500/10 text-amber-700 dark:text-amber-400",
+              : "bg-warning/10 text-warning",
           )}
           role="alert"
         >

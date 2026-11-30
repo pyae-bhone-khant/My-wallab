@@ -18,6 +18,7 @@ import {
 } from "@/lib/utils/date";
 import type {
   CreateTransactionInput,
+  OfflineTransactionItem,
   TransactionListQuery,
   UpdateTransactionInput,
 } from "@/lib/validations/transactions";
@@ -121,6 +122,7 @@ async function requireAccountAndCategory(
 
 function serializeTransaction(transaction: {
   id: string;
+  clientId: string | null;
   accountId: string;
   categoryId: string;
   periodId: string;
@@ -136,6 +138,7 @@ function serializeTransaction(transaction: {
 }) {
   return {
     id: transaction.id,
+    clientId: transaction.clientId,
     accountId: transaction.accountId,
     categoryId: transaction.categoryId,
     periodId: transaction.periodId,
@@ -221,17 +224,39 @@ export async function getCurrentUserTransaction(transactionId: string) {
   return serializeTransaction(transaction);
 }
 
-export async function createCurrentUserTransaction(
+type CreateTransactionResult = {
+  transaction: ReturnType<typeof serializeTransaction>;
+  created: boolean;
+};
+
+// Idempotent create keyed on (userId, clientId): replaying the same
+// client-generated ID returns the existing row instead of duplicating it,
+// which is what makes offline queue retries safe.
+async function upsertTransactionForUser(
+  userId: string,
   input: CreateTransactionInput,
-) {
-  const userId = await getCurrentUserId();
-  await requireCompletedOnboarding(userId);
+): Promise<CreateTransactionResult> {
   const date = parseAppDate(input.date);
   const amount = new Prisma.Decimal(input.amount);
+  const clientId = input.clientId ?? null;
 
   try {
     return await prisma.$transaction(
       async (databaseTransaction) => {
+        if (clientId) {
+          const existing = await databaseTransaction.transaction.findFirst({
+            where: { userId, clientId },
+            include: transactionRelations,
+          });
+
+          if (existing) {
+            return {
+              transaction: serializeTransaction(existing),
+              created: false,
+            };
+          }
+        }
+
         await requireAccountAndCategory(
           databaseTransaction,
           userId,
@@ -260,6 +285,7 @@ export async function createCurrentUserTransaction(
           await databaseTransaction.transaction.create({
             data: {
               userId,
+              clientId,
               accountId: input.accountId,
               categoryId: input.categoryId,
               periodId: period.id,
@@ -278,11 +304,34 @@ export async function createCurrentUserTransaction(
           input.accountId,
         );
 
-        return serializeTransaction(createdTransaction);
+        return {
+          transaction: serializeTransaction(createdTransaction),
+          created: true,
+        };
       },
       { ...interactiveTxDefaults, isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
   } catch (error) {
+    if (
+      clientId &&
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      // A concurrent request inserted the same clientId first — treat as a
+      // duplicate rather than a failure.
+      const existing = await prisma.transaction.findFirst({
+        where: { userId, clientId },
+        include: transactionRelations,
+      });
+
+      if (existing) {
+        return {
+          transaction: serializeTransaction(existing),
+          created: false,
+        };
+      }
+    }
+
     if (error instanceof TransactionServiceError) {
       throw error;
     }
@@ -293,6 +342,67 @@ export async function createCurrentUserTransaction(
 
     throw error;
   }
+}
+
+export async function createCurrentUserTransaction(
+  input: CreateTransactionInput,
+) {
+  const userId = await getCurrentUserId();
+  await requireCompletedOnboarding(userId);
+  const { transaction } = await upsertTransactionForUser(userId, input);
+  return transaction;
+}
+
+export type SyncTransactionItemResult =
+  | {
+      clientId: string;
+      status: "created" | "duplicate";
+      transaction: ReturnType<typeof serializeTransaction>;
+    }
+  | {
+      clientId: string;
+      status: "rejected";
+      code: TransactionServiceErrorCode;
+      error: string;
+    };
+
+// Applies a batch of offline-queued transactions independently: each item is
+// validated and written in its own transaction so one rejection (e.g. a
+// confirmed period) never blocks or loses the rest of the queue.
+export async function syncCurrentUserTransactions(
+  items: OfflineTransactionItem[],
+) {
+  const userId = await getCurrentUserId();
+  await requireCompletedOnboarding(userId);
+
+  const results: SyncTransactionItemResult[] = [];
+
+  for (const item of items) {
+    try {
+      const { transaction, created } = await upsertTransactionForUser(
+        userId,
+        item,
+      );
+      results.push({
+        clientId: item.clientId,
+        status: created ? "created" : "duplicate",
+        transaction,
+      });
+    } catch (error) {
+      if (error instanceof TransactionServiceError) {
+        results.push({
+          clientId: item.clientId,
+          status: "rejected",
+          code: error.code,
+          error: error.message,
+        });
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  return { results };
 }
 
 export async function updateCurrentUserTransaction(

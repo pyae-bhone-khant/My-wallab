@@ -23,18 +23,23 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
   /* Finance semantic */
   --color-income: var(--income);
+  --color-income-foreground: var(--income-foreground);
   --color-income-muted: var(--income-muted);
   --color-expense: var(--expense);
+  --color-expense-foreground: var(--expense-foreground);
   --color-expense-muted: var(--expense-muted);
   --color-transfer: var(--transfer);
+  --color-transfer-foreground: var(--transfer-foreground);
   --color-transfer-muted: var(--transfer-muted);
   --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-financial-neutral: var(--financial-neutral);
 
   /* Account brand colors */
@@ -77,120 +82,130 @@
 :root {
   --radius: 0.75rem;
 
-  --background: #f4f6fb;
+  --background: #f8fafc;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
 
-  --primary: #0f766e;
+  --primary: #1d4ed8;
   --primary-foreground: #ffffff;
-  --secondary: #e8f5f3;
-  --secondary-foreground: #0f766e;
+  --secondary: #eef2fb;
+  --secondary-foreground: #1d4ed8;
   --muted: #f1f5f9;
   --muted-foreground: #64748b;
-  --accent: #e8f5f3;
-  --accent-foreground: #0f766e;
+  --accent: #eef2fb;
+  --accent-foreground: #1d4ed8;
   --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
 
   --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #0f766e;
+  --ring: #1d4ed8;
 
   /* Finance */
   --income: #16a34a;
+  --income-foreground: #ffffff;
   --income-muted: #dcfce7;
   --expense: #dc2626;
+  --expense-foreground: #ffffff;
   --expense-muted: #fee2e2;
-  --transfer: #2563eb;
-  --transfer-muted: #dbeafe;
+  --transfer: #0284c7;
+  --transfer-foreground: #ffffff;
+  --transfer-muted: #e0f2fe;
   --warning: #d97706;
+  --warning-foreground: #ffffff;
   --financial-neutral: #64748b;
 
   /* Accounts */
-  --account-cash: #0f766e;
+  --account-cash: #1d4ed8;
   --account-kbzpay: #2563eb;
   --account-ayapay: #7c3aed;
   --account-other: #d97706;
 
   /* Charts */
-  --chart-1: #0f766e;
+  --chart-1: #1d4ed8;
   --chart-2: #16a34a;
-  --chart-3: #2563eb;
-  --chart-4: #7c3aed;
-  --chart-5: #d97706;
+  --chart-3: #7c3aed;
+  --chart-4: #d97706;
+  --chart-5: #db2777;
 
-  /* Bottom nav */
-  --nav: #ffffff;
-  --nav-foreground: #64748b;
-  --nav-active: #0f766e;
-  --nav-border: #e2e8f0;
+  /* Bottom nav — navy bar matching the reference design */
+  --nav: #132345;
+  --nav-foreground: #a8b5c9;
+  --nav-active: #35d5d0;
+  --nav-border: #0d1b3a;
 
   /* Hero balance card */
-  --hero-from: #0f766e;
-  --hero-to: #0d9488;
+  --hero-from: #132345;
+  --hero-to: #2a4a7f;
   --hero-foreground: #ffffff;
   --hero-muted: rgba(255, 255, 255, 0.65);
 }
 
 /* ─── Dark theme ────────────────────────────────────────── */
 .dark {
-  --background: #0a0f1e;
-  --foreground: #f1f5f9;
-  --card: #111827;
-  --card-foreground: #f1f5f9;
-  --popover: #1e293b;
-  --popover-foreground: #f1f5f9;
+  --background: #0b1426;
+  --foreground: #f4f7fc;
+  --card: #172742;
+  --card-foreground: #f4f7fc;
+  --popover: #1d3455;
+  --popover-foreground: #f4f7fc;
 
-  --primary: #2dd4bf;
-  --primary-foreground: #042f2e;
-  --secondary: #1e293b;
-  --secondary-foreground: #94a3b8;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #1e293b;
-  --accent-foreground: #2dd4bf;
+  --primary: #258fc4;
+  --primary-foreground: #ffffff;
+  --secondary: #101f3d;
+  --secondary-foreground: #a8b5c9;
+  --muted: #101f3d;
+  --muted-foreground: #a8b5c9;
+  --accent: #1d3455;
+  --accent-foreground: #35d5d0;
   --destructive: #f87171;
+  --destructive-foreground: #450a0a;
 
-  --border: #1e293b;
-  --input: #1e293b;
-  --ring: #2dd4bf;
+  --border: #293b57;
+  --input: #293b57;
+  --ring: #258fc4;
 
   /* Finance */
-  --income: #4ade80;
-  --income-muted: rgba(74, 222, 128, 0.12);
+  --income: #34d399;
+  --income-foreground: #052e16;
+  --income-muted: rgba(52, 211, 153, 0.12);
   --expense: #f87171;
+  --expense-foreground: #450a0a;
   --expense-muted: rgba(248, 113, 113, 0.12);
-  --transfer: #60a5fa;
-  --transfer-muted: rgba(96, 165, 250, 0.12);
+  --transfer: #35d5d0;
+  --transfer-foreground: #042f2e;
+  --transfer-muted: rgba(53, 213, 208, 0.12);
   --warning: #fbbf24;
-  --financial-neutral: #94a3b8;
+  --warning-foreground: #422006;
+  --financial-neutral: #a8b5c9;
 
   /* Accounts */
-  --account-cash: #2dd4bf;
+  --account-cash: #35d5d0;
   --account-kbzpay: #60a5fa;
   --account-ayapay: #a78bfa;
   --account-other: #fbbf24;
 
   /* Charts */
-  --chart-1: #2dd4bf;
-  --chart-2: #4ade80;
-  --chart-3: #60a5fa;
+  --chart-1: #258fc4;
+  --chart-2: #34d399;
+  --chart-3: #35d5d0;
   --chart-4: #a78bfa;
   --chart-5: #fbbf24;
 
   /* Bottom nav */
-  --nav: #111827;
-  --nav-foreground: #94a3b8;
-  --nav-active: #2dd4bf;
-  --nav-border: #1e293b;
+  --nav: #101f3d;
+  --nav-foreground: #a8b5c9;
+  --nav-active: #35d5d0;
+  --nav-border: #293b57;
 
   /* Hero */
-  --hero-from: #134e4a;
-  --hero-to: #0f766e;
-  --hero-foreground: #ffffff;
-  --hero-muted: rgba(255, 255, 255, 0.6);
+  --hero-from: #1d3455;
+  --hero-to: #0b1426;
+  --hero-foreground: #f4f7fc;
+  --hero-muted: rgba(244, 247, 252, 0.6);
 }
 
 /* ─── Base resets ───────────────────────────────────────── */

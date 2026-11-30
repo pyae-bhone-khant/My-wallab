@@ -1,7 +1,9 @@
-const CACHE_NAME = "wallet-offline-v1";
+const CACHE_NAME = "wallet-offline-v3";
 const OFFLINE_PAGE = "/offline";
+const STATIC_PREFIX = "/_next/static/";
 
-// Only cache the offline fallback page — never cache auth or financial API responses
+// Precache the offline fallback page — it is a self-contained recorder that
+// works without any server. Never cache auth pages or financial API responses.
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.add(OFFLINE_PAGE))
@@ -19,13 +21,34 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  // Only intercept navigation requests for the offline fallback
+  const url = new URL(event.request.url);
+
+  // Navigation requests: network first, offline fallback page on failure.
   if (event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request).catch(() =>
         caches.match(OFFLINE_PAGE).then((r) => r ?? Response.error())
       )
     );
+    return;
   }
-  // All other requests (API, assets, etc.) pass through — no caching of private data
+
+  // Hashed build assets are immutable and contain no private data — cache
+  // them so the offline page can hydrate and function without connectivity.
+  if (url.pathname.startsWith(STATIC_PREFIX)) {
+    event.respondWith(
+      caches.match(event.request).then(
+        (cached) =>
+          cached ??
+          fetch(event.request).then((response) => {
+            if (response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            }
+            return response;
+          })
+      )
+    );
+  }
+  // All other requests (API, auth, etc.) pass through — no caching of private data
 });

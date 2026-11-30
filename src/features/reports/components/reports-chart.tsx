@@ -35,18 +35,41 @@ export function ReportsChart({ data }: { data: TrendPoint[] }) {
   return (
     <ResponsiveContainer width="100%" height={200}>
       <BarChart data={chartData} barCategoryGap="30%">
-        <XAxis dataKey="label" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-        <YAxis tickFormatter={formatK} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={40} />
+        <XAxis
+          dataKey="label"
+          tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+          axisLine={false}
+          tickLine={false}
+        />
+        <YAxis
+          tickFormatter={formatK}
+          tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+          axisLine={false}
+          tickLine={false}
+          width={40}
+        />
         <Tooltip
           formatter={(value, name) => [
             `${Number(value ?? 0).toLocaleString()} MMK`,
             name === "income" ? "Income" : "Expense",
           ]}
-          contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }}
+          contentStyle={{
+            borderRadius: 12,
+            border: "1px solid var(--border)",
+            background: "var(--popover)",
+            color: "var(--popover-foreground)",
+            fontSize: 12,
+          }}
+          itemStyle={{ color: "var(--foreground)" }}
+          labelStyle={{ color: "var(--muted-foreground)" }}
         />
-        <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={(v) => v === "income" ? "Income" : "Expense"} />
-        <Bar dataKey="income" fill="hsl(var(--income, 142 71% 45%))" radius={[4, 4, 0, 0]} />
-        <Bar dataKey="expense" fill="hsl(var(--expense, 0 84% 60%))" radius={[4, 4, 0, 0]} />
+        <Legend
+          iconType="circle"
+          wrapperStyle={{ fontSize: 12, color: "var(--muted-foreground)" }}
+          formatter={(v) => (v === "income" ? "Income" : "Expense")}
+        />
+        <Bar dataKey="income" fill="var(--income)" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="expense" fill="var(--expense)" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

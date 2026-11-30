@@ -4,6 +4,7 @@ export const instant = false;
 import { BottomNav } from "@/components/navigation/bottom-nav";
 import { AppToaster } from "@/components/app-toaster";
 import { InstallPrompt } from "@/components/install-prompt";
+import { OfflineSyncManager } from "@/components/offline-sync-manager";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   await requireSession();
@@ -20,6 +21,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
       {/* PWA install prompt */}
       <InstallPrompt />
+
+      {/* Offline outbox sync */}
+      <OfflineSyncManager />
 
       {/* Toast notifications */}
       <AppToaster />
