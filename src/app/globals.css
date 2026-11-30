@@ -147,26 +147,26 @@
 /* ─── Dark theme ────────────────────────────────────────── */
 .dark {
   --background: #0a1633;
-  --foreground: #f2f6ff;
+  --foreground: #e2e9f5;
   --card: #1b2f58;
-  --card-foreground: #f2f6ff;
+  --card-foreground: #e2e9f5;
   --popover: #254a80;
-  --popover-foreground: #f2f6ff;
+  --popover-foreground: #e2e9f5;
 
-  --primary: #3b9fe8;
-  --primary-foreground: #04263f;
+  --primary: #2e9be0;
+  --primary-foreground: #06283f;
   --secondary: #1e3a68;
-  --secondary-foreground: #b9c8e4;
+  --secondary-foreground: #a9bbd9;
   --muted: #1e3a68;
-  --muted-foreground: #9fb4dc;
+  --muted-foreground: #8ea3c9;
   --accent: #254a80;
-  --accent-foreground: #4fe3dc;
+  --accent-foreground: #35d5d0;
   --destructive: #fb7185;
   --destructive-foreground: #450a0a;
 
   --border: #35507e;
   --input: #35507e;
-  --ring: #3b9fe8;
+  --ring: #2e9be0;
 
   /* Finance */
   --income: #34d399;
@@ -175,37 +175,37 @@
   --expense: #fb7185;
   --expense-foreground: #450a0a;
   --expense-muted: rgba(251, 113, 133, 0.14);
-  --transfer: #35d5d0;
+  --transfer: #2dd4bf;
   --transfer-foreground: #042f2e;
-  --transfer-muted: rgba(53, 213, 208, 0.14);
+  --transfer-muted: rgba(45, 212, 191, 0.14);
   --warning: #fbbf24;
   --warning-foreground: #422006;
-  --financial-neutral: #9fb4dc;
+  --financial-neutral: #8ea3c9;
 
   /* Accounts */
-  --account-cash: #35d5d0;
+  --account-cash: #2dd4bf;
   --account-kbzpay: #60a5fa;
   --account-ayapay: #a78bfa;
   --account-other: #fbbf24;
 
   /* Charts */
-  --chart-1: #3b9fe8;
+  --chart-1: #2e9be0;
   --chart-2: #34d399;
-  --chart-3: #35d5d0;
+  --chart-3: #2dd4bf;
   --chart-4: #a78bfa;
   --chart-5: #fbbf24;
 
   /* Bottom nav */
   --nav: #0d1f42;
-  --nav-foreground: #9fb4dc;
-  --nav-active: #35d5d0;
+  --nav-foreground: #8ea3c9;
+  --nav-active: #2dd4bf;
   --nav-border: #254a80;
 
   /* Hero */
   --hero-from: #1e4a9e;
   --hero-to: #0a1633;
-  --hero-foreground: #f2f6ff;
-  --hero-muted: rgba(242, 246, 255, 0.65);
+  --hero-foreground: #e2e9f5;
+  --hero-muted: rgba(226, 233, 245, 0.6);
 }
 
 /* ─── Base resets ───────────────────────────────────────── */
