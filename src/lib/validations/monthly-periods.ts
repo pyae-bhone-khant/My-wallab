@@ -4,8 +4,7 @@ export const confirmAccountBalanceSchema = z.object({
   balanceId: z.string().min(1, "Balance ID is required."),
   confirmedClosingBalance: z
     .string()
-    .regex(/^\d+(\.\d{1,2})?$/, "Enter a valid amount.")
-    .refine((v) => parseFloat(v) >= 0, "Balance cannot be negative."),
+    .regex(/^-?\d+(\.\d{1,2})?$/, "Enter a valid amount."),
 });
 
 export const confirmPeriodSchema = z.object({
