@@ -8,7 +8,7 @@ import { ConfirmToggle } from "@/features/monthly-periods/components/confirm-tog
 import { getYearMonthInAppTimeZone } from "@/lib/utils/date";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Monthly Closing" };
+export const metadata: Metadata = { title: "Confirm for Next Month" };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -32,7 +32,7 @@ export default async function ClosingPage() {
         >
           <ArrowLeft className="size-4" />
         </Link>
-        <h1 className="text-xl font-bold">Monthly Closing</h1>
+        <h1 className="text-xl font-bold">Confirm for Next Month</h1>
       </div>
 
       {currentPeriods.length === 0 ? (

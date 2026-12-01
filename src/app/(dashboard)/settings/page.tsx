@@ -59,7 +59,7 @@ export default async function SettingsPage() {
           <p className="px-4 pt-4 pb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Manage</p>
           <div className="flex items-center gap-3 px-4 py-3.5 border-t border-border">
             <Calendar className="size-5 text-muted-foreground" />
-            <span className="flex-1 text-sm">Monthly Closing</span>
+            <span className="flex-1 text-sm">Confirm for Next Month</span>
             {currentPeriod ? (
               <ConfirmToggle
                 periodId={currentPeriod.id}

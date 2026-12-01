@@ -1,10 +1,14 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Sun, Moon, Monitor } from "lucide-react";
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
 
   return (
     <div className="flex gap-1 rounded-xl bg-muted p-1">
@@ -17,7 +21,9 @@ export function ThemeToggle() {
           key={value}
           onClick={() => setTheme(value)}
           className={`flex size-8 items-center justify-center rounded-lg transition-colors ${
-            theme === value ? "bg-background shadow text-foreground" : "text-muted-foreground"
+            mounted && theme === value
+              ? "bg-background shadow text-foreground"
+              : "text-muted-foreground"
           }`}
           aria-label={value}
         >
