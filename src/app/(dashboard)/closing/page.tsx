@@ -53,10 +53,6 @@ export default async function ClosingPage() {
               <ConfirmToggle
                 periodId={period.id}
                 confirmed={period.status === "CONFIRMED"}
-                balances={period.accountBalances.map((ab) => ({
-                  id: ab.id,
-                  calculatedClosingBalance: ab.calculatedClosingBalance,
-                }))}
               />
             </div>
           ))}

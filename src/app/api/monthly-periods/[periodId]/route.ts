@@ -79,7 +79,7 @@ export async function POST(
   }
 
   try {
-    const period = await confirmCurrentUserPeriod(periodId, parsed.data);
+    const period = await confirmCurrentUserPeriod(periodId);
     return Response.json({ period });
   } catch (error) {
     return periodApiErrorResponse(error);

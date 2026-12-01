@@ -21,11 +21,6 @@ export default async function SettingsPage() {
   const { year, month } = getYearMonthInAppTimeZone();
   const currentPeriod = await prisma.monthlyPeriod.findUnique({
     where: { userId_year_month: { userId: user.id, year, month } },
-    include: {
-      accountBalances: {
-        select: { id: true, calculatedClosingBalance: true },
-      },
-    },
   });
 
   return (
@@ -69,10 +64,6 @@ export default async function SettingsPage() {
               <ConfirmToggle
                 periodId={currentPeriod.id}
                 confirmed={currentPeriod.status === "CONFIRMED"}
-                balances={currentPeriod.accountBalances.map((ab) => ({
-                  id: ab.id,
-                  calculatedClosingBalance: ab.calculatedClosingBalance.toFixed(2),
-                }))}
               />
             ) : (
               <span className="text-xs text-muted-foreground">No period yet</span>

@@ -1,15 +1,13 @@
 import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
+import { recalculateMonthlyAccountBalance } from "@/features/monthly-periods/server/balance-service";
 import { getSession } from "@/lib/auth/session";
 import { INITIAL_ACCOUNTS } from "@/lib/constants/finance";
 import { prisma } from "@/lib/prisma/client";
 import { interactiveTxDefaults } from "@/lib/prisma/transaction-options";
 import { getYearMonthInAppTimeZone } from "@/lib/utils/date";
-import type {
-  ConfirmPeriodInput,
-  ReopenPeriodInput,
-} from "@/lib/validations/monthly-periods";
+import type { ReopenPeriodInput } from "@/lib/validations/monthly-periods";
 
 // ─── Error types ─────────────────────────────────────────────────────────────
 
@@ -147,10 +145,7 @@ export async function getCurrentMonthPeriod() {
   return serializePeriod(period);
 }
 
-export async function confirmCurrentUserPeriod(
-  periodId: string,
-  input: ConfirmPeriodInput,
-) {
+export async function confirmCurrentUserPeriod(periodId: string) {
   const userId = await getCurrentUserId();
   await requireCompletedOnboarding(userId);
 
@@ -165,28 +160,36 @@ export async function confirmCurrentUserPeriod(
       if (period.status === "CONFIRMED")
         throw new PeriodServiceError("PERIOD_ALREADY_CONFIRMED", "This period is already confirmed.");
 
-      // Apply confirmed closing balance for each account
+      const periodBalances = await tx.monthlyAccountBalance.findMany({
+        where: { periodId, userId },
+        select: { accountId: true },
+      });
+
+      for (const balance of periodBalances) {
+        await recalculateMonthlyAccountBalance(
+          tx,
+          userId,
+          periodId,
+          balance.accountId,
+        );
+      }
+
+      const balancesToConfirm = await tx.monthlyAccountBalance.findMany({
+        where: { periodId, userId },
+      });
+      const confirmedAt = new Date();
       await Promise.all(
-        input.accountBalances.map(async (ab) => {
-          const balance = await tx.monthlyAccountBalance.findFirst({
-            where: { id: ab.balanceId, periodId, userId },
-          });
-          if (!balance)
-            throw new PeriodServiceError("ACCOUNT_NOT_FOUND", `Balance record not found: ${ab.balanceId}`);
-
-          const confirmed = new Prisma.Decimal(ab.confirmedClosingBalance);
-          const diff = confirmed.minus(balance.calculatedClosingBalance);
-
-          await tx.monthlyAccountBalance.update({
+        balancesToConfirm.map((balance) =>
+          tx.monthlyAccountBalance.update({
             where: { id: balance.id },
             data: {
-              confirmedClosingBalance: confirmed,
-              adjustmentDifference: diff,
-              confirmedAt: new Date(),
+              confirmedClosingBalance: balance.calculatedClosingBalance,
+              adjustmentDifference: new Prisma.Decimal(0),
+              confirmedAt,
               needsReview: false,
             },
-          });
-        }),
+          }),
+        ),
       );
 
       // Mark the period CONFIRMED
@@ -194,7 +197,7 @@ export async function confirmCurrentUserPeriod(
         where: { id: periodId },
         data: {
           status: "CONFIRMED",
-          confirmedAt: new Date(),
+          confirmedAt,
         },
         include: periodInclude,
       });
@@ -220,31 +223,46 @@ export async function confirmCurrentUserPeriod(
         });
       }
 
-      // Create opening balances for next month (confirmed closing → next opening)
+      // Ensure next month's active accounts exist before propagating balances.
       const confirmedBalances = await tx.monthlyAccountBalance.findMany({
         where: { periodId, userId },
         select: { accountId: true, confirmedClosingBalance: true },
       });
+      const confirmedBalanceByAccount = new Map(
+        confirmedBalances.map((balance) => [
+          balance.accountId,
+          balance.confirmedClosingBalance ?? new Prisma.Decimal(0),
+        ]),
+      );
 
       for (const account of activeAccounts) {
-        const existing = await tx.monthlyAccountBalance.findFirst({
-          where: { periodId: nextPeriod.id, accountId: account.id },
-        });
-
-        if (!existing) {
-          const prior = confirmedBalances.find((b) => b.accountId === account.id);
-          const opening = prior?.confirmedClosingBalance ?? new Prisma.Decimal(0);
-
-          await tx.monthlyAccountBalance.create({
-            data: {
-              userId,
+        const opening =
+          confirmedBalanceByAccount.get(account.id) ?? new Prisma.Decimal(0);
+        await tx.monthlyAccountBalance.upsert({
+          where: {
+            periodId_accountId: {
               periodId: nextPeriod.id,
               accountId: account.id,
-              openingBalance: opening,
-              calculatedClosingBalance: opening,
             },
-          });
-        }
+          },
+          create: {
+            userId,
+            periodId: nextPeriod.id,
+            accountId: account.id,
+            openingBalance: opening,
+            calculatedClosingBalance: opening,
+          },
+          update: {},
+        });
+      }
+
+      for (const balance of confirmedBalances) {
+        await recalculateMonthlyAccountBalance(
+          tx,
+          userId,
+          periodId,
+          balance.accountId,
+        );
       }
 
       return serializePeriod(confirmed);
@@ -271,7 +289,7 @@ export async function reopenCurrentUserPeriod(
       if (period.status !== "CONFIRMED")
         throw new PeriodServiceError("PERIOD_NOT_CONFIRMED", "Only confirmed periods can be reopened.");
 
-      const reopened = await tx.monthlyPeriod.update({
+      await tx.monthlyPeriod.update({
         where: { id: periodId },
         data: {
           status: "OPEN",
@@ -316,7 +334,21 @@ export async function reopenCurrentUserPeriod(
         });
       }
 
-      return serializePeriod(reopened);
+      for (const balance of period.accountBalances) {
+        await recalculateMonthlyAccountBalance(
+          tx,
+          userId,
+          periodId,
+          balance.accountId,
+        );
+      }
+
+      const refreshedPeriod = await tx.monthlyPeriod.findUniqueOrThrow({
+        where: { id: periodId },
+        include: periodInclude,
+      });
+
+      return serializePeriod(refreshedPeriod);
     },
     { ...interactiveTxDefaults, isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
   );

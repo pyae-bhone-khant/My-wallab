@@ -6,18 +6,12 @@ import { Check, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-interface Balance {
-  id: string;
-  calculatedClosingBalance: string;
-}
-
 interface Props {
   periodId: string;
   confirmed: boolean;
-  balances: Balance[];
 }
 
-export function ConfirmToggle({ periodId, confirmed, balances }: Props) {
+export function ConfirmToggle({ periodId, confirmed }: Props) {
   const [pending, setPending] = useState(false);
   const router = useRouter();
 
@@ -28,12 +22,7 @@ export function ConfirmToggle({ periodId, confirmed, balances }: Props) {
         ? await fetch(`/api/monthly-periods/${periodId}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              accountBalances: balances.map((b) => ({
-                balanceId: b.id,
-                confirmedClosingBalance: b.calculatedClosingBalance,
-              })),
-            }),
+            body: JSON.stringify({}),
           })
         : await fetch(`/api/monthly-periods/${periodId}?action=reopen`, {
             method: "POST",
